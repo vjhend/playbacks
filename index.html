@@ -166,10 +166,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-xs selection:bg-tk-cyan selection:text-black">
+<body class="min-h-screen xl:h-screen xl:overflow-hidden flex flex-col text-xs selection:bg-tk-cyan selection:text-black">
 
   <!-- TOP HEADER / MASTER CLOCK / PHASE METER / FX UNITS -->
-  <header class="tk-glass-panel border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+  <header class="tk-glass-panel border-b border-white/10 px-3 py-1 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
     <!-- Brand & Layout Switcher -->
     <div class="flex items-center gap-3">
       <div class="flex items-center gap-2.5">
@@ -197,7 +197,7 @@
     </div>
 
     <!-- CENTER: MASTER CLOCK & PHASE SYNC METER -->
-    <div class="flex items-center gap-3 tk-recessed px-3.5 py-1.5 rounded-xl">
+    <div class="flex items-center gap-2.5 tk-recessed px-3 py-1 rounded-xl">
       <div class="flex items-center gap-1.5">
         <span class="text-[9px] font-bold text-slate-400 uppercase">MASTER</span>
         <button id="master-clock-btn" onclick="cycleMasterDeck()" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 font-mono font-bold text-[11px] text-tk-cyan hover:border-tk-cyan transition">DECK A</button>
@@ -246,16 +246,16 @@
       </button>
 
       <!-- Quick Guide Modal Button -->
-      <button onclick="toggleHelpModal(true)" class="px-3 py-1.5 rounded-lg bg-tk-surface/90 border border-white/10 hover:border-tk-cyan text-slate-300 font-semibold text-[11px] transition shadow">
+      <button onclick="toggleHelpModal(true)" class="px-2.5 py-1 rounded-lg bg-tk-surface/90 border border-white/10 hover:border-tk-cyan text-slate-300 font-semibold text-[10px] transition shadow">
         ? SHORTCUTS
       </button>
     </div>
   </header>
 
   <!-- DUAL FX UNITS BAR (FX UNIT 1 & FX UNIT 2) -->
-  <section class="px-3 pt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">
+  <section class="px-3 pt-1.5 grid grid-cols-1 lg:grid-cols-2 gap-2 shrink-0">
     <!-- FX UNIT 1 -->
-    <div id="fx-unit-1" class="tk-glass-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div id="fx-unit-1" class="tk-glass-panel rounded-xl px-2.5 py-1 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="px-2 py-0.5 rounded-md bg-tk-cyan/20 text-tk-cyan font-mono font-bold text-[10px] border border-tk-cyan/40">FX 1</span>
         <button id="fx1-mode-btn" onclick="toggleFxMode(1)" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[10px] font-bold text-slate-200 hover:border-tk-cyan">SINGLE</button>
@@ -273,7 +273,7 @@
     </div>
 
     <!-- FX UNIT 2 -->
-    <div id="fx-unit-2" class="tk-glass-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div id="fx-unit-2" class="tk-glass-panel rounded-xl px-2.5 py-1 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="px-2 py-0.5 rounded-md bg-tk-orange/20 text-tk-orange font-mono font-bold text-[10px] border border-tk-orange/40">FX 2</span>
         <button id="fx2-mode-btn" onclick="toggleFxMode(2)" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[10px] font-bold text-slate-200 hover:border-tk-orange">GROUP</button>
@@ -292,197 +292,198 @@
   </section>
 
   <!-- PARALLEL HIGH-RESOLUTION BEATGRID WAVEFORMS (DECK A & DECK B) -->
-  <section class="px-3 pt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">
-    <!-- DECK A ZOOMED WAVEFORM -->
-    <div class="tk-glass-panel rounded-xl p-2 relative border border-tk-cyan/25">
-      <div class="flex items-center justify-between text-[10px] mb-1.5 px-1">
-        <div class="flex items-center gap-2">
-          <span class="px-1.5 py-0.5 rounded bg-tk-cyan text-black font-extrabold text-[9px]">DECK A</span>
-          <span id="wf-title-A" class="font-bold text-white truncate max-w-[180px]">Loading...</span>
-          <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/5 text-[9px] text-slate-400 font-mono">↔ DRAG / SCROLL ZOOM</span>
+  <section class="px-3 pt-1.5">
+    <div class="tk-glass-panel rounded-xl p-1.5 grid grid-cols-1 lg:grid-cols-2 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-white/10 border border-white/10">
+      <!-- DECK A ZOOMED WAVEFORM -->
+      <div id="wf-drop-A" class="p-1.5 relative transition-all">
+        <div class="flex items-center justify-between text-[10px] mb-1 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-tk-cyan text-black font-extrabold text-[9px] shrink-0">DECK A</span>
+            <span id="wf-title-A" class="font-bold text-white truncate max-w-[160px]">Loading...</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-white/5 text-[8px] text-slate-400 font-mono">↔ DRAG / DROP</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono shrink-0">
+            <span id="wf-key-A" class="px-1.5 py-0.2 rounded bg-tk-cyan/15 border border-tk-cyan/30 text-tk-cyan font-bold">8A</span>
+            <span id="wf-bpm-A" class="text-white font-bold">132.00 BPM</span>
+            <span id="wf-rem-A" class="text-slate-400">-00:00.0</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 font-mono">
-          <span id="wf-key-A" class="px-1.5 py-0.5 rounded bg-tk-cyan/15 border border-tk-cyan/30 text-tk-cyan font-bold">8A</span>
-          <span id="wf-bpm-A" class="text-white font-bold">132.00 BPM</span>
-          <span id="wf-rem-A" class="text-slate-400">-00:00.0</span>
+        <div class="relative w-full h-14 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-A">
+          <canvas id="zoom-canvas-A" class="w-full h-full block"></canvas>
+          <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
+          <div id="scrub-badge-A" class="hidden absolute top-1 left-2 px-2 py-0.5 rounded-full bg-tk-cyan text-black font-mono font-extrabold text-[8px] z-20 shadow">SCRUBBING</div>
+          <div class="absolute top-1 right-1 flex gap-1 z-20">
+            <button onclick="zoomWaveform('A', 1.25)" class="w-4 h-4 rounded bg-black/80 border border-white/15 text-slate-300 hover:text-white text-[10px] font-bold leading-none">+</button>
+            <button onclick="zoomWaveform('A', 0.8)" class="w-4 h-4 rounded bg-black/80 border border-white/15 text-slate-300 hover:text-white text-[10px] font-bold leading-none">-</button>
+          </div>
+        </div>
+        <!-- Overview Stripe Waveform A -->
+        <div class="relative w-full h-4 bg-[#07080B] rounded-md border border-white/10 mt-1 overflow-hidden cursor-pointer touch-none" id="overview-container-A">
+          <canvas id="overview-canvas-A" class="w-full h-full block"></canvas>
+          <div id="overview-viewport-A" class="absolute top-0 bottom-0 bg-tk-cyan/15 border-x border-tk-cyan/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
+          <div id="overview-playhead-A" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
         </div>
       </div>
-      <div class="relative w-full h-24 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-A">
-        <canvas id="zoom-canvas-A" class="w-full h-full block"></canvas>
-        <!-- Center Playhead -->
-        <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
-        <!-- Scrub Status Pill -->
-        <div id="scrub-badge-A" class="hidden absolute top-1.5 left-2 px-2 py-0.5 rounded-full bg-tk-cyan text-black font-mono font-extrabold text-[9px] z-20 shadow">SCRUBBING</div>
-        <div class="absolute top-1.5 right-1.5 flex gap-1 z-20">
-          <button onclick="zoomWaveform('A', 1.25)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">+</button>
-          <button onclick="zoomWaveform('A', 0.8)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">-</button>
-        </div>
-      </div>
-      <!-- Overview Stripe Waveform A (Draggable & Clickable) -->
-      <div class="relative w-full h-7 bg-[#07080B] rounded-lg border border-white/10 mt-1.5 overflow-hidden cursor-pointer touch-none" id="overview-container-A">
-        <canvas id="overview-canvas-A" class="w-full h-full block"></canvas>
-        <div id="overview-viewport-A" class="absolute top-0 bottom-0 bg-tk-cyan/15 border-x border-tk-cyan/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
-        <div id="overview-playhead-A" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
-      </div>
-    </div>
 
-    <!-- DECK B ZOOMED WAVEFORM -->
-    <div class="tk-glass-panel rounded-xl p-2 relative border border-tk-orange/25">
-      <div class="flex items-center justify-between text-[10px] mb-1.5 px-1">
-        <div class="flex items-center gap-2">
-          <span class="px-1.5 py-0.5 rounded bg-tk-orange text-black font-extrabold text-[9px]">DECK B</span>
-          <span id="wf-title-B" class="font-bold text-white truncate max-w-[180px]">Loading...</span>
-          <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/5 text-[9px] text-slate-400 font-mono">↔ DRAG / SCROLL ZOOM</span>
+      <!-- DECK B ZOOMED WAVEFORM -->
+      <div id="wf-drop-B" class="p-1.5 relative transition-all">
+        <div class="flex items-center justify-between text-[10px] mb-1 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-1.5 py-0.5 rounded bg-tk-orange text-black font-extrabold text-[9px] shrink-0">DECK B</span>
+            <span id="wf-title-B" class="font-bold text-white truncate max-w-[160px]">Loading...</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-white/5 text-[8px] text-slate-400 font-mono">↔ DRAG / DROP</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono shrink-0">
+            <span id="wf-key-B" class="px-1.5 py-0.2 rounded bg-tk-orange/15 border border-tk-orange/30 text-tk-orange font-bold">11A</span>
+            <span id="wf-bpm-B" class="text-white font-bold">126.00 BPM</span>
+            <span id="wf-rem-B" class="text-slate-400">-00:00.0</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2 font-mono">
-          <span id="wf-key-B" class="px-1.5 py-0.5 rounded bg-tk-orange/15 border border-tk-orange/30 text-tk-orange font-bold">11A</span>
-          <span id="wf-bpm-B" class="text-white font-bold">126.00 BPM</span>
-          <span id="wf-rem-B" class="text-slate-400">-00:00.0</span>
+        <div class="relative w-full h-14 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-B">
+          <canvas id="zoom-canvas-B" class="w-full h-full block"></canvas>
+          <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
+          <div id="scrub-badge-B" class="hidden absolute top-1 left-2 px-2 py-0.5 rounded-full bg-tk-orange text-black font-mono font-extrabold text-[8px] z-20 shadow">SCRUBBING</div>
+          <div class="absolute top-1 right-1 flex gap-1 z-20">
+            <button onclick="zoomWaveform('B', 1.25)" class="w-4 h-4 rounded bg-black/80 border border-white/15 text-slate-300 hover:text-white text-[10px] font-bold leading-none">+</button>
+            <button onclick="zoomWaveform('B', 0.8)" class="w-4 h-4 rounded bg-black/80 border border-white/15 text-slate-300 hover:text-white text-[10px] font-bold leading-none">-</button>
+          </div>
         </div>
-      </div>
-      <div class="relative w-full h-24 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-B">
-        <canvas id="zoom-canvas-B" class="w-full h-full block"></canvas>
-        <!-- Center Playhead -->
-        <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
-        <!-- Scrub Status Pill -->
-        <div id="scrub-badge-B" class="hidden absolute top-1.5 left-2 px-2 py-0.5 rounded-full bg-tk-orange text-black font-mono font-extrabold text-[9px] z-20 shadow">SCRUBBING</div>
-        <div class="absolute top-1.5 right-1.5 flex gap-1 z-20">
-          <button onclick="zoomWaveform('B', 1.25)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">+</button>
-          <button onclick="zoomWaveform('B', 0.8)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">-</button>
+        <!-- Overview Stripe Waveform B -->
+        <div class="relative w-full h-4 bg-[#07080B] rounded-md border border-white/10 mt-1 overflow-hidden cursor-pointer touch-none" id="overview-container-B">
+          <canvas id="overview-canvas-B" class="w-full h-full block"></canvas>
+          <div id="overview-viewport-B" class="absolute top-0 bottom-0 bg-tk-orange/15 border-x border-tk-orange/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
+          <div id="overview-playhead-B" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
         </div>
-      </div>
-      <!-- Overview Stripe Waveform B (Draggable & Clickable) -->
-      <div class="relative w-full h-7 bg-[#07080B] rounded-lg border border-white/10 mt-1.5 overflow-hidden cursor-pointer touch-none" id="overview-container-B">
-        <canvas id="overview-canvas-B" class="w-full h-full block"></canvas>
-        <div id="overview-viewport-B" class="absolute top-0 bottom-0 bg-tk-orange/15 border-x border-tk-orange/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
-        <div id="overview-playhead-B" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
       </div>
     </div>
   </section>
 
-  <!-- MAIN WORKSTATION GRID: DECK A | CENTRAL PRO MIXER | DECK B -->
-  <main class="flex-1 px-3 py-2 grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-    
-    <!-- LEFT COLUMN: DECK A (+ Optional DECK C) -->
-    <div class="xl:col-span-4 flex flex-col gap-3" id="left-decks-col">
-      <!-- Deck A injected by JS -->
-    </div>
-
-    <!-- CENTER COLUMN: TRAKTOR Z2 / S4 PRO MIXER -->
-    <div class="xl:col-span-4 tk-glass-panel rounded-xl p-3 flex flex-col justify-between">
-      <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
-        <span class="text-[10px] font-extrabold tracking-widest text-slate-300">INTERNAL PRO MIXER</span>
-        <div class="flex items-center gap-2">
-          <span class="text-[9px] font-mono text-slate-400">XFADE CURVE:</span>
-          <button id="xfade-curve-btn" onclick="toggleCrossfaderCurve()" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold text-tk-cyan">SMOOTH</button>
-        </div>
+  <!-- SEAMLESS UNIFIED CONSOLE: DECK A (LEFT) | CENTRAL PRO MIXER | DECK B (RIGHT) -->
+  <main class="px-3 pt-1.5">
+    <div class="tk-glass-panel rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_310px_1fr] divide-y lg:divide-y-0 lg:divide-x divide-white/10 border border-white/10 shadow-2xl">
+      
+      <!-- LEFT COLUMN: DECK A (+ Optional DECK C) -->
+      <div class="flex flex-col divide-y divide-white/10 bg-gradient-to-br from-tk-cyan/[0.03] to-transparent" id="left-decks-col">
+        <!-- Deck A injected by JS -->
       </div>
 
-      <!-- Mixer Channels Row -->
-      <div class="grid grid-cols-3 gap-2 flex-1 items-stretch">
-        <!-- CHANNEL A -->
-        <div id="mixer-ch-A" class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between"></div>
-
-        <!-- MASTER / BOOTH / HEADPHONE CUE STRIP -->
-        <div class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between">
-          <div class="text-center w-full">
-            <div class="text-[9px] font-extrabold tracking-wider text-slate-400 mb-1.5">MASTER OUT</div>
-            <div class="flex justify-center gap-3 mb-2">
-              <div class="flex flex-col items-center" id="knob-master-vol"></div>
-              <div class="flex flex-col items-center" id="knob-cue-mix"></div>
-            </div>
-            <!-- Limiter LED -->
-            <div class="flex items-center justify-center gap-1.5 bg-black/70 py-1 px-2 rounded-md border border-white/10 mb-2">
-              <span id="limiter-led" class="w-2 h-2 rounded-full bg-slate-700"></span>
-              <span class="text-[9px] font-mono text-slate-400">LIMITER</span>
-            </div>
-          </div>
-
-          <!-- Stereo Master Peak VU Meter -->
-          <div class="flex-1 w-full flex flex-col items-center justify-center my-1">
-            <div class="text-[8px] font-mono text-slate-500 mb-1">MASTER L / R</div>
-            <div class="flex gap-1.5 h-36 bg-black p-1.5 rounded-md border border-white/10">
-              <div class="w-3 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-l"></div>
-              <div class="w-3 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-r"></div>
-            </div>
-          </div>
-
-          <!-- Snap & Quantize Toggles -->
-          <div class="w-full grid grid-cols-2 gap-1 mt-2">
-            <button id="btn-snap" onclick="toggleSnap()" class="py-1 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold led-cyan-active">SNAP</button>
-            <button id="btn-quant" onclick="toggleQuant()" class="py-1 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold led-cyan-active">QUANT</button>
+      <!-- CENTER COLUMN: TRAKTOR Z2 / S4 PRO MIXER -->
+      <div class="p-2.5 flex flex-col justify-between bg-[#121418]/90">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-1.5">
+          <span class="text-[9px] font-extrabold tracking-widest text-slate-300">PRO MIXER</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[8px] font-mono text-slate-400">XFADE:</span>
+            <button id="xfade-curve-btn" onclick="toggleCrossfaderCurve()" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold text-tk-cyan">SMOOTH</button>
           </div>
         </div>
 
-        <!-- CHANNEL B -->
-        <div id="mixer-ch-B" class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between"></div>
-      </div>
+        <!-- Mixer Channels Row -->
+        <div class="grid grid-cols-3 gap-1.5 flex-1 items-stretch">
+          <!-- CHANNEL A -->
+          <div id="mixer-ch-A" class="tk-recessed rounded-lg p-1.5 flex flex-col items-center justify-between"></div>
 
-      <!-- Optional C & D Mini Mixer Strip (Visible in 4-Deck Mode) -->
-      <div id="mixer-cd-strip" class="hidden grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/10">
-        <div id="mixer-ch-C" class="tk-recessed rounded-lg p-1.5 flex items-center justify-between"></div>
-        <div id="mixer-ch-D" class="tk-recessed rounded-lg p-1.5 flex items-center justify-between"></div>
-      </div>
+          <!-- MASTER / BOOTH / HEADPHONE CUE STRIP -->
+          <div class="tk-recessed rounded-lg p-1.5 flex flex-col items-center justify-between">
+            <div class="text-center w-full">
+              <div class="text-[8px] font-extrabold tracking-wider text-slate-400 mb-1">MASTER</div>
+              <div class="flex justify-center gap-2 mb-1.5">
+                <div class="flex flex-col items-center" id="knob-master-vol"></div>
+                <div class="flex flex-col items-center" id="knob-cue-mix"></div>
+              </div>
+              <!-- Limiter LED -->
+              <div class="flex items-center justify-center gap-1 bg-black/70 py-0.5 px-1.5 rounded border border-white/10 mb-1">
+                <span id="limiter-led" class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+                <span class="text-[8px] font-mono text-slate-400">LIMIT</span>
+              </div>
+            </div>
 
-      <!-- PRO CROSSFADER SECTION -->
-      <div class="mt-3 pt-2 border-t border-white/10">
-        <div class="flex justify-between text-[9px] font-mono font-bold mb-1 px-1">
-          <span class="text-tk-cyan">&lt; DECK A / C</span>
-          <button onclick="centerCrossfader()" class="text-slate-400 hover:text-white underline">CENTER</button>
-          <span class="text-tk-orange">DECK B / D &gt;</span>
+            <!-- Stereo Master Peak VU Meter -->
+            <div class="flex-1 w-full flex flex-col items-center justify-center my-0.5">
+              <div class="text-[7px] font-mono text-slate-500 mb-0.5">L / R</div>
+              <div class="flex gap-1 h-24 bg-black p-1 rounded border border-white/10">
+                <div class="w-2.5 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-l"></div>
+                <div class="w-2.5 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-r"></div>
+              </div>
+            </div>
+
+            <!-- Snap & Quantize Toggles -->
+            <div class="w-full grid grid-cols-2 gap-1 mt-1">
+              <button id="btn-snap" onclick="toggleSnap()" class="py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold led-cyan-active">SNAP</button>
+              <button id="btn-quant" onclick="toggleQuant()" class="py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold led-cyan-active">QUANT</button>
+            </div>
+          </div>
+
+          <!-- CHANNEL B -->
+          <div id="mixer-ch-B" class="tk-recessed rounded-lg p-1.5 flex flex-col items-center justify-between"></div>
         </div>
-        <div class="tk-recessed rounded-lg px-3 py-2 flex items-center">
-          <input type="range" id="crossfader-slider" min="-1" max="1" step="0.01" value="0" oninput="setCrossfader(this.value)" class="w-full tk-crossfader" />
+
+        <!-- Optional C & D Mini Mixer Strip (Visible in 4-Deck Mode) -->
+        <div id="mixer-cd-strip" class="hidden grid-cols-2 gap-1.5 mt-1.5 pt-1.5 border-t border-white/10">
+          <div id="mixer-ch-C" class="tk-recessed rounded-lg p-1 flex items-center justify-between"></div>
+          <div id="mixer-ch-D" class="tk-recessed rounded-lg p-1 flex items-center justify-between"></div>
+        </div>
+
+        <!-- PRO CROSSFADER SECTION -->
+        <div class="mt-2 pt-1.5 border-t border-white/10">
+          <div class="flex justify-between text-[8px] font-mono font-bold mb-1 px-0.5">
+            <span class="text-tk-cyan">&lt; A / C</span>
+            <button onclick="centerCrossfader()" class="text-slate-400 hover:text-white underline">CENTER</button>
+            <span class="text-tk-orange">B / D &gt;</span>
+          </div>
+          <div class="tk-recessed rounded-lg px-2.5 py-1.5 flex items-center">
+            <input type="range" id="crossfader-slider" min="-1" max="1" step="0.01" value="0" oninput="setCrossfader(this.value)" class="w-full tk-crossfader" />
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- RIGHT COLUMN: DECK B (+ Optional DECK D) -->
-    <div class="xl:col-span-4 flex flex-col gap-3" id="right-decks-col">
-      <!-- Deck B injected by JS -->
+      <!-- RIGHT COLUMN: DECK B (+ Optional DECK D) -->
+      <div class="flex flex-col divide-y divide-white/10 bg-gradient-to-bl from-tk-orange/[0.03] to-transparent" id="right-decks-col">
+        <!-- Deck B injected by JS -->
+      </div>
     </div>
   </main>
 
-  <!-- BOTTOM CRATE & TRACK BROWSER -->
-  <footer class="tk-glass-panel border-t border-white/10 px-3 py-2 mt-auto">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+  <!-- BOTTOM CRATE & TRACK BROWSER (COMPACT & DROP-ENABLED) -->
+  <footer id="crate-drop-zone" class="tk-glass-panel border-t border-white/10 px-3 py-1.5 mt-1.5 flex-1 flex flex-col min-h-[135px] transition-all">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
       <div class="flex items-center gap-2">
-        <button onclick="toggleBrowserCollapse()" class="px-2.5 py-1 rounded-lg bg-tk-surface border border-white/10 text-slate-200 font-bold text-[10px] hover:border-tk-cyan">
+        <button onclick="toggleBrowserCollapse()" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-slate-200 font-bold text-[10px] hover:border-tk-cyan">
           <span id="browser-toggle-icon">▼</span> TRACK COLLECTION
         </button>
         <div class="relative">
-          <input type="text" id="track-search" oninput="renderTrackBrowser()" placeholder="Search title, artist, BPM, key..." class="tk-recessed rounded-lg px-3 py-1 text-[11px] text-white w-56 focus:outline-none focus:border-tk-cyan" />
+          <input type="text" id="track-search" oninput="renderTrackBrowser()" placeholder="Search title, artist, BPM, key..." class="tk-recessed rounded-md px-2.5 py-0.5 text-[11px] text-white w-48 focus:outline-none focus:border-tk-cyan" />
         </div>
-        <select id="track-sort" onchange="renderTrackBrowser()" class="tk-recessed rounded-lg px-2.5 py-1 text-[11px] text-slate-300">
+        <select id="track-sort" onchange="renderTrackBrowser()" class="tk-recessed rounded-md px-2 py-0.5 text-[11px] text-slate-300">
           <option value="default">Sort: Default Crate</option>
           <option value="bpm">Sort: BPM</option>
           <option value="key">Sort: Musical Key</option>
           <option value="title">Sort: Title</option>
         </select>
+        <span class="hidden md:inline-block text-[9px] font-mono text-slate-400">Drag tracks or audio files onto Deck A / B</span>
       </div>
 
       <div class="flex items-center gap-2">
-        <label class="px-3 py-1 rounded-lg bg-tk-cyan/15 border border-tk-cyan/50 text-tk-cyan hover:bg-tk-cyan hover:text-black font-bold text-[11px] cursor-pointer transition flex items-center gap-1.5">
-          <span>+ IMPORT AUDIO FILES (MP3 / WAV / OGG)</span>
+        <label class="px-2.5 py-0.5 rounded-md bg-tk-cyan/15 border border-tk-cyan/50 text-tk-cyan hover:bg-tk-cyan hover:text-black font-bold text-[10px] cursor-pointer transition flex items-center gap-1">
+          <span>+ IMPORT AUDIO (MP3 / WAV / OGG)</span>
           <input type="file" id="audio-file-input" accept="audio/*" multiple onchange="handleFileUpload(event)" class="hidden" />
         </label>
       </div>
     </div>
 
     <!-- Track Table -->
-    <div id="browser-table-wrapper" class="max-h-44 overflow-y-auto rounded-lg border border-white/10 bg-black/50">
+    <div id="browser-table-wrapper" class="flex-1 max-h-36 overflow-y-auto rounded-lg border border-white/10 bg-black/50">
       <table class="w-full text-left border-collapse">
-        <thead class="bg-[#15171A] text-[10px] font-mono uppercase text-slate-400 sticky top-0 z-10 border-b border-white/10">
+        <thead class="bg-[#15171A] text-[9px] font-mono uppercase text-slate-400 sticky top-0 z-10 border-b border-white/10">
           <tr>
-            <th class="py-1.5 px-2.5">#</th>
-            <th class="py-1.5 px-2.5">Title</th>
-            <th class="py-1.5 px-2.5">Artist / Genre</th>
-            <th class="py-1.5 px-2.5">BPM</th>
-            <th class="py-1.5 px-2.5">Key</th>
-            <th class="py-1.5 px-2.5">Time</th>
-            <th class="py-1.5 px-2.5 text-right">Load to Deck</th>
+            <th class="py-1 px-2">#</th>
+            <th class="py-1 px-2">Title</th>
+            <th class="py-1 px-2">Artist / Genre</th>
+            <th class="py-1 px-2">BPM</th>
+            <th class="py-1 px-2">Key</th>
+            <th class="py-1 px-2">Time</th>
+            <th class="py-1 px-2 text-right">Load to Deck</th>
           </tr>
         </thead>
         <tbody id="track-list-body" class="divide-y divide-white/5 text-[11px]">
@@ -1514,42 +1515,71 @@
     // =========================================================================
     // 10. UI BUILDERS (DECKS, MIXER CHANNELS, FX KNOBS, BROWSER)
     // =========================================================================
+    function attachDropTarget(element, targetDeckId, accentColor = 'cyan') {
+      if (!element) return;
+      const ringClass = accentColor === 'orange' ? 'ring-tk-orange' : 'ring-tk-cyan';
+      element.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        element.classList.add('ring-2', 'ring-inset', ringClass, 'bg-white/[0.03]');
+      });
+      element.addEventListener('dragleave', () => {
+        element.classList.remove('ring-2', 'ring-inset', ringClass, 'bg-white/[0.03]');
+      });
+      element.addEventListener('drop', (e) => {
+        e.preventDefault();
+        element.classList.remove('ring-2', 'ring-inset', ringClass, 'bg-white/[0.03]');
+
+        // 1. Check if user dragged a track row from the internal Track Collection
+        const draggedTrackId = e.dataTransfer.getData('text/traktor-track-id');
+        if (draggedTrackId) {
+          const tid = parseInt(draggedTrackId, 10);
+          if (targetDeckId) {
+            loadTrackToDeck(targetDeckId, tid);
+            showToast(`Loaded track to Deck ${targetDeckId}`, 'success');
+          }
+          return;
+        }
+
+        // 2. Check if user dropped local audio files from OS
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const files = Array.from(e.dataTransfer.files);
+          if (targetDeckId) {
+            importAudioFileAndLoad(files[0], targetDeckId);
+            files.slice(1).forEach(f => importAudioFileAndLoad(f, null));
+          } else {
+            files.forEach(f => importAudioFileAndLoad(f, null));
+          }
+        }
+      });
+    }
+
     function renderDeckHTML(id) {
       const deck = decks[id];
       const isCyan = deck.color === 'cyan';
       const accentHex = isCyan ? '#00A8E8' : '#FF6B00';
       const textAccent = isCyan ? 'text-tk-cyan' : 'text-tk-orange';
-      const borderAccent = isCyan ? 'border-tk-cyan/30' : 'border-tk-orange/30';
       const hotcueColors = ['#FF2A55', '#FF6B00', '#FFD600', '#00E676', '#00A8E8', '#3D5AFE', '#D500F9', '#F50057'];
 
       const container = document.createElement('div');
       container.id = `deck-card-${id}`;
-      container.className = `tk-glass-panel border ${borderAccent} rounded-xl p-3 flex flex-col justify-between gap-2 relative`;
+      container.className = `p-2.5 flex flex-col justify-between gap-1.5 relative transition-all flex-1`;
 
-      // Drag & Drop local file support directly on Deck
-      container.addEventListener('dragover', (e) => { e.preventDefault(); container.classList.add('ring-2', isCyan ? 'ring-tk-cyan' : 'ring-tk-orange'); });
-      container.addEventListener('dragleave', () => { container.classList.remove('ring-2', 'ring-tk-cyan', 'ring-tk-orange'); });
-      container.addEventListener('drop', (e) => {
-        e.preventDefault();
-        container.classList.remove('ring-2', 'ring-tk-cyan', 'ring-tk-orange');
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-          importAudioFileAndLoad(e.dataTransfer.files[0], id);
-        }
-      });
+      // Attach seamless drag-and-drop for both OS files and Crate rows
+      attachDropTarget(container, id, deck.color);
 
       container.innerHTML = `
         <!-- DECK HEADER -->
-        <div class="flex items-center justify-between gap-2 bg-tk-bg px-2.5 py-1.5 rounded border border-tk-border">
+        <div class="flex items-center justify-between gap-2 tk-recessed px-2 py-1 rounded-lg">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded flex items-center justify-center font-extrabold text-black text-xs shrink-0" style="background:${accentHex}">${id}</span>
+            <span class="w-5 h-5 rounded flex items-center justify-center font-extrabold text-black text-[11px] shrink-0" style="background:${accentHex}">${id}</span>
             <div class="min-w-0">
-              <div id="deck-title-${id}" class="font-bold text-white text-xs truncate">Empty Deck — Drop Audio or Load</div>
-              <div id="deck-artist-${id}" class="text-[10px] text-slate-400 truncate">Ready</div>
+              <div id="deck-title-${id}" class="font-bold text-white text-[11px] truncate">Empty Deck — Drop Audio or Load</div>
+              <div id="deck-artist-${id}" class="text-[9px] text-slate-400 truncate">Ready</div>
             </div>
           </div>
           <div class="text-right font-mono shrink-0">
-            <div id="deck-bpm-${id}" class="text-sm font-bold text-white leading-none">132.00</div>
-            <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[10px]">
+            <div id="deck-bpm-${id}" class="text-xs font-bold text-white leading-none">132.00</div>
+            <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[9px]">
               <span id="deck-pitch-${id}" class="text-slate-400">+0.0%</span>
               <span id="deck-time-${id}" class="${textAccent} font-semibold">00:00.0</span>
             </div>
@@ -1557,32 +1587,31 @@
         </div>
 
         <!-- JOG WHEEL + 4-PART STEMS + PITCH FADER -->
-        <div class="grid grid-cols-12 gap-2 items-center my-0.5">
+        <div class="grid grid-cols-12 gap-1.5 items-center">
           <!-- Virtual Vinyl Jog Platter -->
           <div class="col-span-4 flex flex-col items-center justify-center">
-            <div id="platter-${id}" onmousedown="nudgeDeck('${id}', 0.05)" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#2A2D34] via-[#121316] to-[#262930] border-2 border-tk-border shadow-inner flex items-center justify-center relative cursor-pointer group">
-              <div class="w-16 h-16 rounded-full border border-slate-700/70 flex items-center justify-center">
-                <div class="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-black text-xs shadow" style="background:${accentHex}">${id}</div>
+            <div id="platter-${id}" onmousedown="nudgeDeck('${id}', 0.05)" class="w-20 h-20 rounded-full bg-gradient-to-br from-[#2A2D34] via-[#121316] to-[#262930] border-2 border-white/10 shadow-inner flex items-center justify-center relative cursor-pointer group">
+              <div class="w-13 h-13 rounded-full border border-slate-700/70 flex items-center justify-center">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-black text-[11px] shadow" style="background:${accentHex}">${id}</div>
               </div>
-              <!-- Platter Marker Line -->
-              <div class="absolute top-1 left-1/2 w-1 h-4 -ml-0.5 rounded-full" style="background:${accentHex}"></div>
+              <div class="absolute top-1 left-1/2 w-1 h-3 -ml-0.5 rounded-full" style="background:${accentHex}"></div>
             </div>
-            <div class="flex gap-1 mt-1.5">
-              <button onclick="nudgeDeck('${id}', -0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[9px] font-mono text-slate-300 hover:text-white">&lt; BEND</button>
-              <button onclick="nudgeDeck('${id}', 0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[9px] font-mono text-slate-300 hover:text-white">BEND &gt;</button>
+            <div class="flex gap-1 mt-1">
+              <button onclick="nudgeDeck('${id}', -0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-mono text-slate-300 hover:text-white">&lt; BEND</button>
+              <button onclick="nudgeDeck('${id}', 0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-mono text-slate-300 hover:text-white">BEND &gt;</button>
             </div>
           </div>
 
           <!-- TRAKTOR 4-PART STEM ISOLATOR -->
-          <div class="col-span-6 bg-tk-bg/90 border border-tk-border rounded-md p-2">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[9px] font-extrabold tracking-wider text-tk-green">STEMS ISOLATION</span>
+          <div class="col-span-6 tk-recessed rounded-lg p-1.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[8px] font-extrabold tracking-wider text-tk-green">STEMS ISOLATION</span>
               <span class="text-[8px] font-mono text-slate-500">4-PART</span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5" id="stems-grid-${id}">
+            <div class="grid grid-cols-4 gap-1" id="stems-grid-${id}">
               ${['drums', 'bass', 'synth', 'vocal'].map(stem => `
                 <div class="flex flex-col items-center gap-1">
-                  <button id="stem-btn-${id}-${stem}" onclick="toggleStemMute('${id}', '${stem}')" class="w-full py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold uppercase text-white led-green-active transition">
+                  <button id="stem-btn-${id}-${stem}" onclick="toggleStemMute('${id}', '${stem}')" class="w-full py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold uppercase text-white led-green-active transition">
                     ${stem.slice(0, 4)}
                   </button>
                   <input type="range" min="0" max="1.2" step="0.05" value="1" oninput="setStemLevel('${id}', '${stem}', this.value)" class="w-full accent-tk-green h-1 bg-slate-800 rounded cursor-pointer" />
@@ -1592,44 +1621,44 @@
           </div>
 
           <!-- PITCH / TEMPO FADER -->
-          <div class="col-span-2 flex flex-col items-center justify-between bg-tk-bg/90 border border-tk-border rounded-md py-1.5 px-1 h-full">
-            <button id="pitch-range-btn-${id}" onclick="cyclePitchRange('${id}')" class="text-[8px] font-mono font-bold px-1 py-0.5 rounded bg-tk-surface text-slate-300 hover:text-white border border-tk-border">±8%</button>
-            <div class="h-20 flex items-center justify-center my-1">
-              <input type="range" id="pitch-slider-${id}" min="-1" max="1" step="0.005" value="0" oninput="onPitchSliderInput('${id}', this.value)" ondblclick="setDeckPlaybackRate('${id}', 1.0)" class="tk-fader-v h-16 w-6" style="writing-mode: vertical-lr; direction: rtl;" />
+          <div class="col-span-2 flex flex-col items-center justify-between tk-recessed rounded-lg py-1 px-1 h-full">
+            <button id="pitch-range-btn-${id}" onclick="cyclePitchRange('${id}')" class="text-[8px] font-mono font-bold px-1 py-0.2 rounded bg-tk-surface text-slate-300 hover:text-white border border-white/10">±8%</button>
+            <div class="h-16 flex items-center justify-center my-0.5">
+              <input type="range" id="pitch-slider-${id}" min="-1" max="1" step="0.005" value="0" oninput="onPitchSliderInput('${id}', this.value)" ondblclick="setDeckPlaybackRate('${id}', 1.0)" class="tk-fader-v h-14 w-5" style="writing-mode: vertical-lr; direction: rtl;" />
             </div>
-            <button id="keylock-btn-${id}" onclick="toggleKeylock('${id}')" class="text-[8px] font-bold px-1 py-0.5 rounded bg-tk-surface border border-tk-border led-cyan-active">KEY</button>
+            <button id="keylock-btn-${id}" onclick="toggleKeylock('${id}')" class="text-[8px] font-bold px-1 py-0.2 rounded bg-tk-surface border border-white/10 led-cyan-active">KEY</button>
           </div>
         </div>
 
         <!-- AUTO-LOOP SECTION -->
-        <div class="bg-tk-bg border border-tk-border rounded-md p-1.5 flex items-center justify-between gap-1">
-          <button id="loop-active-btn-${id}" onclick="toggleActiveLoop('${id}')" class="px-2 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-extrabold text-slate-300 hover:border-tk-green">LOOP</button>
+        <div class="tk-recessed rounded-lg p-1 flex items-center justify-between gap-1">
+          <button id="loop-active-btn-${id}" onclick="toggleActiveLoop('${id}')" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-extrabold text-slate-300 hover:border-tk-green">LOOP</button>
           <div class="flex items-center gap-0.5 flex-1 justify-center">
             ${[0.5, 1, 2, 4, 8, 16].map(b => `
-              <button onclick="setAutoLoop('${id}', ${b})" class="px-1.5 py-1 rounded bg-tk-surface hover:bg-slate-700 border border-tk-border font-mono text-[9px] font-bold text-slate-200">${b < 1 ? '1/2' : b}</button>
+              <button onclick="setAutoLoop('${id}', ${b})" class="px-1.5 py-0.5 rounded bg-tk-surface hover:bg-slate-700 border border-white/10 font-mono text-[8px] font-bold text-slate-200">${b < 1 ? '1/2' : b}</button>
             `).join('')}
           </div>
           <div class="flex gap-0.5">
-            <button onclick="moveLoop('${id}', -1)" class="px-1.5 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300 hover:text-white">&lt;</button>
-            <button onclick="moveLoop('${id}', 1)" class="px-1.5 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300 hover:text-white">&gt;</button>
+            <button onclick="moveLoop('${id}', -1)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold text-slate-300 hover:text-white">&lt;</button>
+            <button onclick="moveLoop('${id}', 1)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-white/10 text-[8px] font-bold text-slate-300 hover:text-white">&gt;</button>
           </div>
         </div>
 
         <!-- 8 HOTCUE PADS -->
         <div class="grid grid-cols-8 gap-1" id="hotcues-grid-${id}">
           ${hotcueColors.map((col, idx) => `
-            <button id="hotcue-${id}-${idx}" onclick="handleHotcueClick('${id}', ${idx}, event)" class="h-7 rounded bg-tk-bg border border-tk-border font-mono font-bold text-[10px] text-slate-500 hover:border-white relative flex items-center justify-center transition">
+            <button id="hotcue-${id}-${idx}" onclick="handleHotcueClick('${id}', ${idx}, event)" class="h-6 rounded bg-black/70 border border-white/10 font-mono font-bold text-[9px] text-slate-500 hover:border-white relative flex items-center justify-center transition">
               <span>${idx + 1}</span>
             </button>
           `).join('')}
         </div>
 
         <!-- TRANSPORT CONTROLS (SYNC, CUE, CUP, PLAY/PAUSE) -->
-        <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-          <button id="btn-sync-${id}" onclick="toggleSyncDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-slate-200 hover:border-white transition">SYNC</button>
-          <button id="btn-cue-${id}" onclick="triggerCueDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-tk-orange hover:border-tk-orange transition">CUE</button>
-          <button id="btn-cup-${id}" onclick="triggerCupDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-slate-200 hover:border-white transition">CUP</button>
-          <button id="btn-play-${id}" onclick="togglePlayDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-tk-green hover:border-tk-green transition flex items-center justify-center gap-1">
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="btn-sync-${id}" onclick="toggleSyncDeck('${id}')" class="py-1.5 rounded-lg bg-tk-surface border border-white/10 font-extrabold text-[10px] tracking-wider text-slate-200 hover:border-white transition">SYNC</button>
+          <button id="btn-cue-${id}" onclick="triggerCueDeck('${id}')" class="py-1.5 rounded-lg bg-tk-surface border border-white/10 font-extrabold text-[10px] tracking-wider text-tk-orange hover:border-tk-orange transition">CUE</button>
+          <button id="btn-cup-${id}" onclick="triggerCupDeck('${id}')" class="py-1.5 rounded-lg bg-tk-surface border border-white/10 font-extrabold text-[10px] tracking-wider text-slate-200 hover:border-white transition">CUP</button>
+          <button id="btn-play-${id}" onclick="togglePlayDeck('${id}')" class="py-1.5 rounded-lg bg-tk-surface border border-white/10 font-extrabold text-[10px] tracking-wider text-tk-green hover:border-tk-green transition flex items-center justify-center gap-1">
             <span>▶/❚❚</span>
           </button>
         </div>
@@ -1646,19 +1675,19 @@
 
       // Header + FX Assign Buttons
       const topBar = document.createElement('div');
-      topBar.className = 'w-full flex items-center justify-between mb-1';
+      topBar.className = 'w-full flex items-center justify-between mb-0.5';
       topBar.innerHTML = `
         <span class="font-extrabold text-[10px] ${isCyan ? 'text-tk-cyan' : 'text-tk-orange'}">CH ${id}</span>
         <div class="flex gap-1">
-          <button id="fx-assign-${id}-1" onclick="toggleChannelFx('${id}', 1)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX1</button>
-          <button id="fx-assign-${id}-2" onclick="toggleChannelFx('${id}', 2)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX2</button>
+          <button id="fx-assign-${id}-1" onclick="toggleChannelFx('${id}', 1)" class="px-1 py-0.2 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX1</button>
+          <button id="fx-assign-${id}-2" onclick="toggleChannelFx('${id}', 2)" class="px-1 py-0.2 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX2</button>
         </div>
       `;
       container.appendChild(topBar);
 
       // Gain Knob
       container.appendChild(createRotaryKnob({
-        size: 28, min: 0, max: 1.5, value: deck.mixer.gain, defaultValue: 0.85, color: '#E2E8F0', label: 'GAIN',
+        size: 22, min: 0, max: 1.5, value: deck.mixer.gain, defaultValue: 0.85, color: '#E2E8F0', label: 'GAIN',
         onChange: (v) => { deck.mixer.gain = v; applyDeckMixerParams(id); }
       }));
 
@@ -1671,13 +1700,13 @@
 
       eqBands.forEach(band => {
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-1.5 my-0.5';
+        row.className = 'flex items-center gap-1';
         const knob = createRotaryKnob({
-          size: 30, min: -24, max: 12, value: 0, defaultValue: 0, color: accent, label: band.label,
+          size: 23, min: -24, max: 12, value: 0, defaultValue: 0, color: accent, label: band.label,
           onChange: (v) => { deck.mixer[band.key] = v; applyDeckMixerParams(id); }
         });
         const killBtn = document.createElement('button');
-        killBtn.className = 'w-4 h-4 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400 hover:text-tk-red';
+        killBtn.className = 'w-3.5 h-3.5 rounded bg-tk-surface border border-tk-border text-[7px] font-bold text-slate-400 hover:text-tk-red';
         killBtn.textContent = 'K';
         killBtn.title = `Kill ${band.label}`;
         killBtn.onclick = () => {
@@ -1692,16 +1721,16 @@
 
       // Dual-Mode Resonant Filter Knob (LPF / HPF)
       const filterWrap = document.createElement('div');
-      filterWrap.className = 'my-1 pt-1 border-t border-tk-border/60 w-full flex flex-col items-center';
+      filterWrap.className = 'my-0.5 pt-0.5 border-t border-tk-border/60 w-full flex flex-col items-center';
       filterWrap.appendChild(createRotaryKnob({
-        size: 34, min: -1, max: 1, value: 0, defaultValue: 0, color: '#00E676', label: 'FILTER',
+        size: 25, min: -1, max: 1, value: 0, defaultValue: 0, color: '#00E676', label: 'FILTER',
         onChange: (v) => { deck.mixer.filter = v; applyDeckMixerParams(id); }
       }));
       container.appendChild(filterWrap);
 
       // PFL Headphone Cue Button
       const pflBtn = document.createElement('button');
-      pflBtn.className = 'w-full py-0.5 my-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300';
+      pflBtn.className = 'w-full py-0.5 my-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-300';
       pflBtn.textContent = '🎧 CUE';
       pflBtn.onclick = () => {
         deck.mixer.pfl = !deck.mixer.pfl;
@@ -1711,12 +1740,12 @@
 
       // Volume Fader + Live Channel VU Meter
       const faderRow = document.createElement('div');
-      faderRow.className = 'flex items-center justify-center gap-2 w-full mt-1';
+      faderRow.className = 'flex items-center justify-center gap-1.5 w-full mt-0.5';
       faderRow.innerHTML = `
-        <div class="h-24 flex items-center">
-          <input type="range" min="0" max="1" step="0.01" value="${deck.mixer.fader}" oninput="decks['${id}'].mixer.fader = parseFloat(this.value); applyDeckMixerParams('${id}')" class="tk-fader-v h-24 w-7" style="writing-mode: vertical-lr; direction: rtl;" />
+        <div class="h-16 flex items-center">
+          <input type="range" min="0" max="1" step="0.01" value="${deck.mixer.fader}" oninput="decks['${id}'].mixer.fader = parseFloat(this.value); applyDeckMixerParams('${id}')" class="tk-fader-v h-16 w-6" style="writing-mode: vertical-lr; direction: rtl;" />
         </div>
-        <div class="w-2.5 h-24 bg-black border border-tk-border rounded-sm overflow-hidden flex flex-col justify-end" id="vu-ch-${id}"></div>
+        <div class="w-2 h-16 bg-black border border-tk-border rounded-sm overflow-hidden flex flex-col justify-end" id="vu-ch-${id}"></div>
       `;
       container.appendChild(faderRow);
     }
@@ -2256,14 +2285,14 @@
       else if (sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title));
 
       tbody.innerHTML = list.map((t, idx) => `
-        <tr class="hover:bg-tk-surface/70 transition">
-          <td class="py-1.5 px-2.5 font-mono text-slate-500">${idx + 1}</td>
-          <td class="py-1.5 px-2.5 font-bold text-white">${t.title}</td>
-          <td class="py-1.5 px-2.5 text-slate-400">${t.artist}</td>
-          <td class="py-1.5 px-2.5 font-mono font-bold text-tk-green">${t.bpm.toFixed(1)}</td>
-          <td class="py-1.5 px-2.5 font-mono font-bold text-tk-cyan">${t.key}</td>
-          <td class="py-1.5 px-2.5 font-mono text-slate-400">${formatTime(t.duration)}</td>
-          <td class="py-1.5 px-2.5 text-right space-x-1">
+        <tr draggable="true" ondragstart="event.dataTransfer.setData('text/traktor-track-id', '${t.id}')" class="hover:bg-tk-surface/70 transition cursor-grab active:cursor-grabbing">
+          <td class="py-1 px-2 font-mono text-slate-500">${idx + 1}</td>
+          <td class="py-1 px-2 font-bold text-white">${t.title}</td>
+          <td class="py-1 px-2 text-slate-400">${t.artist}</td>
+          <td class="py-1 px-2 font-mono font-bold text-tk-green">${t.bpm.toFixed(1)}</td>
+          <td class="py-1 px-2 font-mono font-bold text-tk-cyan">${t.key}</td>
+          <td class="py-1 px-2 font-mono text-slate-400">${formatTime(t.duration)}</td>
+          <td class="py-1 px-2 text-right space-x-1">
             <button onclick="loadTrackToDeck('A', ${t.id})" class="px-2 py-0.5 rounded bg-tk-cyan/20 border border-tk-cyan/50 text-tk-cyan hover:bg-tk-cyan hover:text-black font-bold text-[10px] transition">LOAD A</button>
             <button onclick="loadTrackToDeck('B', ${t.id})" class="px-2 py-0.5 rounded bg-tk-orange/20 border border-tk-orange/50 text-tk-orange hover:bg-tk-orange hover:text-black font-bold text-[10px] transition">LOAD B</button>
             ${state.layoutDecks === 4 ? `
@@ -2273,6 +2302,96 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    let draggedCrateTrackId = null;
+    function onCrateTrackDragStart(e, trackId) {
+      draggedCrateTrackId = trackId;
+      e.dataTransfer.setData('text/plain', String(trackId));
+      e.dataTransfer.effectAllowed = 'copy';
+    }
+
+    function setupGlobalDragAndDrop() {
+      // Prevent browser from opening dropped audio files in a new tab
+      window.addEventListener('dragover', (e) => e.preventDefault());
+      window.addEventListener('drop', (e) => e.preventDefault());
+
+      const bindDropZone = (el, overlayEl, ringClass, onDropFiles, onDropCrateTrack) => {
+        if (!el) return;
+        let dragCounter = 0;
+
+        el.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          dragCounter++;
+          el.classList.add('ring-2', ringClass);
+          if (overlayEl) overlayEl.classList.remove('hidden');
+        });
+
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+
+        el.addEventListener('dragleave', () => {
+          dragCounter = Math.max(0, dragCounter - 1);
+          if (dragCounter === 0) {
+            el.classList.remove('ring-2', ringClass);
+            if (overlayEl) overlayEl.classList.add('hidden');
+          }
+        });
+
+        el.addEventListener('drop', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dragCounter = 0;
+          el.classList.remove('ring-2', ringClass);
+          if (overlayEl) overlayEl.classList.add('hidden');
+
+          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            await onDropFiles(Array.from(e.dataTransfer.files));
+          } else if (draggedCrateTrackId !== null && onDropCrateTrack) {
+            const tid = draggedCrateTrackId;
+            draggedCrateTrackId = null;
+            await onDropCrateTrack(tid);
+          }
+        });
+      };
+
+      // 1. Waveform Panels A & B as Drop Targets
+      ['A', 'B'].forEach(id => {
+        const ring = id === 'A' ? 'ring-tk-cyan' : 'ring-tk-orange';
+        bindDropZone(
+          document.getElementById(`wf-panel-${id}`),
+          document.getElementById(`drop-overlay-${id}`),
+          ring,
+          (files) => importAudioFileAndLoad(files[0], id),
+          (tid) => loadTrackToDeck(id, tid)
+        );
+      });
+
+      // 2. Deck Cards A, B, C, D as Drop Targets
+      ['A', 'B', 'C', 'D'].forEach(id => {
+        const ring = decks[id].color === 'cyan' ? 'ring-tk-cyan' : 'ring-tk-orange';
+        bindDropZone(
+          document.getElementById(`deck-card-${id}`),
+          document.getElementById(`deck-drop-overlay-${id}`),
+          ring,
+          (files) => importAudioFileAndLoad(files[0], id),
+          (tid) => loadTrackToDeck(id, tid)
+        );
+      });
+
+      // 3. Playlist / Track Collection Crate as Multi-File Drop Target
+      bindDropZone(
+        document.getElementById('crate-drop-zone'),
+        document.getElementById('drop-overlay-crate'),
+        'ring-tk-green',
+        async (files) => {
+          for (const f of files) {
+            await importAudioFileAndLoad(f, null);
+          }
+        },
+        null
+      );
     }
 
     async function importAudioFileAndLoad(file, targetDeckId = null) {
@@ -2474,7 +2593,7 @@
       renderMiniMixerCD('D');
 
       document.getElementById('knob-master-vol').appendChild(createRotaryKnob({
-        size: 32, min: 0, max: 1.2, value: state.masterVol, defaultValue: 0.85, color: '#FFFFFF', label: 'MAIN',
+        size: 25, min: 0, max: 1.2, value: state.masterVol, defaultValue: 0.85, color: '#FFFFFF', label: 'MAIN',
         onChange: (v) => {
           state.masterVol = v;
           if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.015);
@@ -2482,7 +2601,7 @@
       }));
 
       document.getElementById('knob-cue-mix').appendChild(createRotaryKnob({
-        size: 32, min: 0, max: 1, value: state.cueMix, defaultValue: 0.5, color: '#00A8E8', label: 'CUE MIX',
+        size: 25, min: 0, max: 1, value: state.cueMix, defaultValue: 0.5, color: '#00A8E8', label: 'CUE MIX',
         onChange: (v) => { state.cueMix = v; }
       }));
 
@@ -2493,6 +2612,11 @@
       // Bind Waveform Scrubbing
       bindWaveformInteractions('A');
       bindWaveformInteractions('B');
+
+      // Bind Drag-and-Drop onto Waveforms & Bottom Crate
+      attachDropTarget(document.getElementById('wf-drop-A'), 'A', 'cyan');
+      attachDropTarget(document.getElementById('wf-drop-B'), 'B', 'orange');
+      attachDropTarget(document.getElementById('crate-drop-zone'), null, 'cyan');
 
       // Pre-load Track 1 into Deck A and Track 2 into Deck B
       await loadTrackToDeck('A', 1);
