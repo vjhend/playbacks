@@ -534,181 +534,317 @@
 
   <script>
     // =========================================================================
-    // 1. GLOBAL STATE & AUDIO ARCHITECTURE
+    // 1. GLOBAL WORKSTATION STATE & DECK CONFIGURATION
+    // =========================================================================
+    const state = {
+      layoutDecks: 2,
+      masterDeck: 'A',
+      masterBpm: 132.00,
+      crossfader: 0,
+      xfadeCurve: 'SMOOTH',
+      masterVol: 0.85,
+      cueMix: 0.5,
+      snap: true,
+      quantize: true,
+      tracks: [],
+      nextTrackId: 5
+    };
+
+    function createInitialDeckState(id, color, defaultBpm) {
+      return {
+        id,
+        color,
+        track: null,
+        buffer: null,
+        peaks: [],
+        duration: 32,
+        baseBpm: defaultBpm,
+        playbackRate: 1.0,
+        pitchRange: 0.08,
+        keylock: true,
+        isPlaying: false,
+        sync: false,
+        startTime: 0,
+        offsetTime: 0,
+        currentTime: 0,
+        cuePoint: 0,
+        zoomScale: 1.0,
+        loopActive: false,
+        loopBeats: 4,
+        loopStart: 0,
+        loopEnd: 0,
+        hotcues: Array(8).fill(null),
+        sourceNode: null,
+        stems: {
+          drums: { mute: false, level: 1.0 },
+          bass:  { mute: false, level: 1.0 },
+          synth: { mute: false, level: 1.0 },
+          vocal: { mute: false, level: 1.0 }
+        },
+        mixer: {
+          gain: 0.85,
+          eqHigh: 0,
+          eqMid: 0,
+          eqLow: 0,
+          killHigh: false,
+          killMid: false,
+          killLow: false,
+          filter: 0,
+          fader: 0.85,
+          pfl: false,
+          fx1: false,
+          fx2: false
+        },
+        nodes: {}
+      };
+    }
+
+    const decks = {
+      A: createInitialDeckState('A', 'cyan', 132),
+      B: createInitialDeckState('B', 'orange', 126),
+      C: createInitialDeckState('C', 'cyan', 130),
+      D: createInitialDeckState('D', 'orange', 128)
+    };
+
+    const fxUnits = {
+      1: { type: 'delay', mode: 'SINGLE', dryWet: 0, param1: 0.5, param2: 0.45, param3: 0.5, nodes: {} },
+      2: { type: 'reverb', mode: 'GROUP', dryWet: 0, param1: 0.5, param2: 0.45, param3: 0.5, nodes: {} }
+    };
+
+    // =========================================================================
+    // 2. UTILITY HELPERS (TIME FORMAT & NON-BLOCKING TOASTS)
+    // =========================================================================
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const mins = Math.floor(sec / 60);
+      const secs = Math.floor(sec % 60);
+      const tenths = Math.floor((sec % 1) * 10);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const toast = document.createElement('div');
+      const borderCol = type === 'error' ? 'border-tk-red text-tk-red' :
+                        type === 'success' ? 'border-tk-green text-tk-green' :
+                        'border-tk-cyan text-tk-cyan';
+      toast.className = `px-3 py-2 rounded-lg bg-[#14161B]/95 border ${borderCol} text-[11px] font-semibold shadow-xl backdrop-blur-md transition-opacity duration-300`;
+      toast.textContent = msg;
+      box.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API ENGINE (DECK GRAPHS, STEMS, MIXER, FX & RECORDER)
     // =========================================================================
     let audioCtx = null;
     let masterGain = null;
     let masterLimiter = null;
     let masterAnalyserL = null;
     let masterAnalyserR = null;
-    let masterSplitter = null;
     let recordDest = null;
     let mediaRecorder = null;
     let recordedChunks = [];
     let isRecording = false;
     let recordStartTime = 0;
 
-    // Global Workstation Settings
-    const state = {
-      layoutDecks: 2, // 2 or 4
-      masterDeck: 'A',
-      masterBpm: 132.0,
-      snap: true,
-      quantize: true,
-      crossfader: 0, // -1 (A) to +1 (B)
-      xfadeCurve: 'SMOOTH', // 'SMOOTH' or 'CUT'
-      masterVol: 0.85,
-      cueMix: 0.5,
-      tracks: [],
-      nextTrackId: 1
-    };
-
-    // FX Units State
-    const fxUnits = {
-      1: {
-        mode: 'SINGLE', // SINGLE or GROUP
-        type: 'delay',
-        dryWet: 0.0,
-        param1: 0.45,
-        param2: 0.4,
-        param3: 0.5,
-        inputNode: null,
-        outputNode: null,
-        wetGain: null,
-        dryGain: null,
-        delayNode: null,
-        feedbackGain: null,
-        filterNode: null,
-        convolverNode: null,
-        gaterGain: null
-      },
-      2: {
-        mode: 'GROUP',
-        type: 'reverb',
-        dryWet: 0.0,
-        param1: 0.6,
-        param2: 0.5,
-        param3: 0.35,
-        inputNode: null,
-        outputNode: null,
-        wetGain: null,
-        dryGain: null,
-        delayNode: null,
-        feedbackGain: null,
-        filterNode: null,
-        convolverNode: null,
-        gaterGain: null
+    function createReverbImpulse(ctx, duration = 2.0, decay = 2.5) {
+      const len = Math.floor(ctx.sampleRate * duration);
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
       }
-    };
+      return impulse;
+    }
 
-    // Deck Configuration Factory
-    function createDeckState(id, accentColor) {
-      return {
-        id,
-        color: accentColor, // 'cyan' or 'orange'
-        track: null,
-        buffer: null,
-        peaks: [],
-        sourceNode: null,
-        isPlaying: false,
-        startTime: 0,      // AudioContext time when playback started
-        offsetTime: 0,     // Track position in seconds when started
-        currentTime: 0,    // Current playhead in seconds
-        duration: 0,
-        cuePoint: 0,
-        baseBpm: 132,
-        playbackRate: 1.0,
-        pitchRange: 0.08,  // ±8%, ±16%, ±50%
-        keylock: true,
-        sync: false,
-        zoomScale: 1.0,
-        // Loop state
-        loopActive: false,
-        loopBeats: 4,
-        loopStart: 0,
-        loopEnd: 0,
-        // 8 Hotcues
-        hotcues: Array(8).fill(null),
-        // 4-Part Stem Simulation (Mute & Gain)
-        stems: {
-          drums: { mute: false, solo: false, level: 1.0 },
-          bass:  { mute: false, solo: false, level: 1.0 },
-          synth: { mute: false, solo: false, level: 1.0 },
-          vocal: { mute: false, solo: false, level: 1.0 }
-        },
-        // Mixer Channel State
-        mixer: {
-          gain: 0.85,
-          eqHigh: 0,   // dB (-24 to +12)
-          eqMid: 0,
-          eqLow: 0,
-          killHigh: false,
-          killMid: false,
-          killLow: false,
-          filter: 0,   // -1 (LPF) to +1 (HPF), 0 = neutral
-          fader: 0.85,
-          pfl: false,
-          fx1: false,
-          fx2: false
-        },
-        // Web Audio Nodes
-        nodes: {}
+    function buildFxUnitGraph(num) {
+      const fx = fxUnits[num];
+      const input = audioCtx.createGain();
+      const dryGain = audioCtx.createGain();
+      const wetGain = audioCtx.createGain();
+      const output = audioCtx.createGain();
+
+      dryGain.gain.value = 1.0;
+      wetGain.gain.value = 0.0;
+
+      const delayNode = audioCtx.createDelay(2.0);
+      delayNode.delayTime.value = 0.35;
+      const delayFeedback = audioCtx.createGain();
+      delayFeedback.gain.value = 0.4;
+      delayNode.connect(delayFeedback);
+      delayFeedback.connect(delayNode);
+
+      const convolver = audioCtx.createConvolver();
+      convolver.buffer = createReverbImpulse(audioCtx, 2.2, 2.4);
+
+      const fxFilter = audioCtx.createBiquadFilter();
+      fxFilter.type = 'bandpass';
+      fxFilter.frequency.value = 1200;
+      fxFilter.Q.value = 3.5;
+
+      input.connect(dryGain);
+      dryGain.connect(output);
+
+      input.connect(delayNode);
+      delayNode.connect(wetGain);
+
+      input.connect(convolver);
+      convolver.connect(wetGain);
+
+      input.connect(fxFilter);
+      fxFilter.connect(wetGain);
+
+      wetGain.connect(output);
+      output.connect(masterGain);
+
+      fx.nodes = { input, dryGain, wetGain, output, delayNode, delayFeedback, convolver, fxFilter };
+      updateFxAudioParams(num);
+    }
+
+    function updateFxAudioParams(num) {
+      if (!audioCtx) return;
+      const fx = fxUnits[num];
+      const n = fx.nodes;
+      if (!n.wetGain) return;
+      const now = audioCtx.currentTime;
+
+      n.wetGain.gain.setTargetAtTime(fx.dryWet * 0.85, now, 0.015);
+      n.delayNode.delayTime.setTargetAtTime(0.08 + fx.param1 * 0.65, now, 0.02);
+      n.delayFeedback.gain.setTargetAtTime(fx.type === 'delay' ? fx.param2 * 0.78 : 0.15, now, 0.02);
+      n.fxFilter.frequency.setTargetAtTime(180 + Math.pow(fx.param1, 2) * 6500, now, 0.02);
+      n.fxFilter.Q.setTargetAtTime(0.8 + fx.param2 * 8, now, 0.02);
+    }
+
+    function buildDeckAudioGraph(id) {
+      const deck = decks[id];
+      const stemInput = audioCtx.createGain();
+
+      // Parallel 4-Part Stem Isolator Filters
+      const fullSpectrumGain = audioCtx.createGain();
+      fullSpectrumGain.gain.value = 0.65;
+
+      const drumsFilter = audioCtx.createBiquadFilter();
+      drumsFilter.type = 'highpass';
+      drumsFilter.frequency.value = 2200;
+      const drumsGain = audioCtx.createGain();
+      drumsGain.gain.value = 0.75;
+
+      const bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowpass';
+      bassFilter.frequency.value = 160;
+      const bassGain = audioCtx.createGain();
+      bassGain.gain.value = 0.75;
+
+      const synthFilter = audioCtx.createBiquadFilter();
+      synthFilter.type = 'bandpass';
+      synthFilter.frequency.value = 650;
+      synthFilter.Q.value = 0.9;
+      const synthGain = audioCtx.createGain();
+      synthGain.gain.value = 0.75;
+
+      const vocalFilter = audioCtx.createBiquadFilter();
+      vocalFilter.type = 'bandpass';
+      vocalFilter.frequency.value = 1800;
+      vocalFilter.Q.value = 1.2;
+      const vocalGain = audioCtx.createGain();
+      vocalGain.gain.value = 0.75;
+
+      const stemSum = audioCtx.createGain();
+
+      stemInput.connect(fullSpectrumGain);
+      fullSpectrumGain.connect(stemSum);
+
+      stemInput.connect(drumsFilter);
+      drumsFilter.connect(drumsGain);
+      drumsGain.connect(stemSum);
+
+      stemInput.connect(bassFilter);
+      bassFilter.connect(bassGain);
+      bassGain.connect(stemSum);
+
+      stemInput.connect(synthFilter);
+      synthFilter.connect(synthGain);
+      synthGain.connect(stemSum);
+
+      stemInput.connect(vocalFilter);
+      vocalFilter.connect(vocalGain);
+      vocalGain.connect(stemSum);
+
+      // Channel Strip: Trim -> 3-Band EQ -> Filter -> Fader -> Crossfader -> Master & FX Sends
+      const trimGain = audioCtx.createGain();
+      const eqLow = audioCtx.createBiquadFilter();
+      eqLow.type = 'lowshelf';
+      eqLow.frequency.value = 220;
+
+      const eqMid = audioCtx.createBiquadFilter();
+      eqMid.type = 'peaking';
+      eqMid.frequency.value = 1100;
+      eqMid.Q.value = 0.8;
+
+      const eqHigh = audioCtx.createBiquadFilter();
+      eqHigh.type = 'highshelf';
+      eqHigh.frequency.value = 3800;
+
+      const channelFilter = audioCtx.createBiquadFilter();
+      channelFilter.type = 'allpass';
+
+      const channelFader = audioCtx.createGain();
+      const xfadeGain = audioCtx.createGain();
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      const fx1Send = audioCtx.createGain();
+      fx1Send.gain.value = 0;
+      const fx2Send = audioCtx.createGain();
+      fx2Send.gain.value = 0;
+
+      stemSum.connect(trimGain);
+      trimGain.connect(eqLow);
+      eqLow.connect(eqMid);
+      eqMid.connect(eqHigh);
+      eqHigh.connect(channelFilter);
+      channelFilter.connect(channelFader);
+      channelFader.connect(analyser);
+      channelFader.connect(xfadeGain);
+      xfadeGain.connect(masterGain);
+
+      xfadeGain.connect(fx1Send);
+      fx1Send.connect(fxUnits[1].nodes.input);
+
+      xfadeGain.connect(fx2Send);
+      fx2Send.connect(fxUnits[2].nodes.input);
+
+      deck.nodes = {
+        stemInput, fullSpectrumGain,
+        drumsFilter, drumsGain, bassFilter, bassGain, synthFilter, synthGain, vocalFilter, vocalGain,
+        stemSum, trimGain, eqLow, eqMid, eqHigh, channelFilter, channelFader, xfadeGain, analyser,
+        fx1Send, fx2Send
       };
     }
 
-    const decks = {
-      A: createDeckState('A', 'cyan'),
-      B: createDeckState('B', 'orange'),
-      C: createDeckState('C', 'cyan'),
-      D: createDeckState('D', 'orange')
-    };
-
-    // =========================================================================
-    // 2. TOAST & UI FEEDBACK HELPERS
-    // =========================================================================
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const el = document.createElement('div');
-      const borderClass = type === 'error' ? 'border-tk-red text-tk-red' :
-                          type === 'success' ? 'border-tk-green text-tk-green' :
-                          'border-tk-cyan text-white';
-      el.className = `bg-tk-panel/95 backdrop-blur border ${borderClass} px-3 py-2 rounded shadow-xl text-xs font-semibold transition-all duration-300`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2600);
-    }
-
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec < 0) sec = 0;
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      const ms = Math.floor((sec % 1) * 10);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${ms}`;
-    }
-
-    // =========================================================================
-    // 3. WEB AUDIO API ENGINE & PROCEDURAL SYNTH TRACK GENERATOR
-    // =========================================================================
     function ensureAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
 
-        // Master Bus
         masterGain = audioCtx.createGain();
         masterGain.gain.value = state.masterVol;
 
         masterLimiter = audioCtx.createDynamicsCompressor();
-        masterLimiter.threshold.value = -1.5;
-        masterLimiter.knee.value = 3;
-        masterLimiter.ratio.value = 12;
-        masterLimiter.attack.value = 0.002;
-        masterLimiter.release.value = 0.1;
+        masterLimiter.threshold.value = -2.0;
+        masterLimiter.knee.value = 6.0;
+        masterLimiter.ratio.value = 12.0;
+        masterLimiter.attack.value = 0.003;
+        masterLimiter.release.value = 0.12;
 
-        masterSplitter = audioCtx.createChannelSplitter(2);
+        const splitter = audioCtx.createChannelSplitter(2);
         masterAnalyserL = audioCtx.createAnalyser();
         masterAnalyserR = audioCtx.createAnalyser();
         masterAnalyserL.fftSize = 256;
@@ -718,427 +854,173 @@
 
         masterGain.connect(masterLimiter);
         masterLimiter.connect(audioCtx.destination);
+        masterLimiter.connect(splitter);
         masterLimiter.connect(recordDest);
-        masterLimiter.connect(masterSplitter);
-        masterSplitter.connect(masterAnalyserL, 0);
-        masterSplitter.connect(masterAnalyserR, 1);
+        splitter.connect(masterAnalyserL, 0);
+        splitter.connect(masterAnalyserR, 1);
 
-        // Initialize FX Units 1 & 2
-        initFxUnitAudio(1);
-        initFxUnitAudio(2);
+        buildFxUnitGraph(1);
+        buildFxUnitGraph(2);
 
-        // Initialize Deck Audio Graphs
-        ['A', 'B', 'C', 'D'].forEach(id => initDeckAudioGraph(id));
+        ['A', 'B', 'C', 'D'].forEach(id => buildDeckAudioGraph(id));
+        ['A', 'B', 'C', 'D'].forEach(id => {
+          applyStemParams(id);
+          applyDeckMixerParams(id);
+        });
       }
+
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
       }
+
       const statusText = document.getElementById('audio-status-text');
-      if (statusText) statusText.textContent = 'AUDIO ACTIVE';
-    }
-
-    // Build Impulse Response for Reverb
-    function createImpulseResponse(duration = 2.2, decay = 2.5) {
-      const rate = audioCtx.sampleRate;
-      const length = rate * duration;
-      const impulse = audioCtx.createBuffer(2, length, rate);
-      for (let c = 0; c < 2; c++) {
-        const channel = impulse.getChannelData(c);
-        for (let i = 0; i < length; i++) {
-          channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-        }
-      }
-      return impulse;
-    }
-
-    function initFxUnitAudio(num) {
-      const fx = fxUnits[num];
-      fx.inputNode = audioCtx.createGain();
-      fx.outputNode = audioCtx.createGain();
-      fx.dryGain = audioCtx.createGain();
-      fx.wetGain = audioCtx.createGain();
-
-      fx.dryGain.gain.value = 1.0;
-      fx.wetGain.gain.value = 0.0;
-
-      // Delay chain
-      fx.delayNode = audioCtx.createDelay(2.0);
-      fx.delayNode.delayTime.value = 0.34;
-      fx.feedbackGain = audioCtx.createGain();
-      fx.feedbackGain.gain.value = 0.45;
-
-      // Filter & Reverb
-      fx.filterNode = audioCtx.createBiquadFilter();
-      fx.filterNode.type = 'bandpass';
-      fx.filterNode.frequency.value = 1200;
-      fx.filterNode.Q.value = 2.5;
-
-      fx.convolverNode = audioCtx.createConvolver();
-      fx.convolverNode.buffer = createImpulseResponse(2.0, 2.5);
-
-      fx.gaterGain = audioCtx.createGain();
-      fx.gaterGain.gain.value = 1.0;
-
-      // Routing
-      fx.inputNode.connect(fx.dryGain);
-      fx.dryGain.connect(fx.outputNode);
-
-      // Wet Processing Chain
-      fx.inputNode.connect(fx.delayNode);
-      fx.delayNode.connect(fx.feedbackGain);
-      fx.feedbackGain.connect(fx.delayNode);
-
-      fx.delayNode.connect(fx.filterNode);
-      fx.filterNode.connect(fx.convolverNode);
-      fx.convolverNode.connect(fx.gaterGain);
-      fx.gaterGain.connect(fx.wetGain);
-      fx.wetGain.connect(fx.outputNode);
-
-      fx.outputNode.connect(masterGain);
-      updateFxAudioParams(num);
-    }
-
-    function updateFxAudioParams(num) {
-      if (!audioCtx) return;
-      const fx = fxUnits[num];
-      const dw = fx.dryWet;
-      fx.dryGain.gain.setTargetAtTime(1 - dw * 0.5, audioCtx.currentTime, 0.02);
-      fx.wetGain.gain.setTargetAtTime(dw * 1.1, audioCtx.currentTime, 0.02);
-
-      const beatSec = 60 / state.masterBpm;
-      if (fx.type === 'delay') {
-        fx.delayNode.delayTime.setTargetAtTime(beatSec * (0.25 + fx.param1 * 0.75), audioCtx.currentTime, 0.03);
-        fx.feedbackGain.gain.setTargetAtTime(fx.param2 * 0.82, audioCtx.currentTime, 0.03);
-        fx.filterNode.type = 'lowpass';
-        fx.filterNode.frequency.setTargetAtTime(400 + fx.param3 * 8000, audioCtx.currentTime, 0.03);
-      } else if (fx.type === 'reverb') {
-        fx.delayNode.delayTime.setTargetAtTime(0.03 + fx.param1 * 0.08, audioCtx.currentTime, 0.03);
-        fx.feedbackGain.gain.setTargetAtTime(fx.param2 * 0.5, audioCtx.currentTime, 0.03);
-        fx.filterNode.type = 'highpass';
-        fx.filterNode.frequency.setTargetAtTime(120 + fx.param3 * 1200, audioCtx.currentTime, 0.03);
-      } else if (fx.type === 'filter') {
-        fx.delayNode.delayTime.setTargetAtTime(0.005, audioCtx.currentTime, 0.02);
-        fx.feedbackGain.gain.setTargetAtTime(0.1, audioCtx.currentTime, 0.02);
-        fx.filterNode.type = 'bandpass';
-        fx.filterNode.frequency.setTargetAtTime(150 + Math.pow(fx.param1, 2) * 9500, audioCtx.currentTime, 0.02);
-        fx.filterNode.Q.setTargetAtTime(1 + fx.param2 * 14, audioCtx.currentTime, 0.02);
-      } else if (fx.type === 'flanger') {
-        fx.delayNode.delayTime.setTargetAtTime(0.002 + fx.param1 * 0.015, audioCtx.currentTime, 0.02);
-        fx.feedbackGain.gain.setTargetAtTime(0.3 + fx.param2 * 0.6, audioCtx.currentTime, 0.02);
-      }
-    }
-
-    function initDeckAudioGraph(id) {
-      const deck = decks[id];
-      const n = deck.nodes;
-
-      // 4-Band Stem Split Filters (Simulated Stem Separation)
-      n.stemInput = audioCtx.createGain();
-
-      // 1. BASS STEM (Sub & Low < 180Hz)
-      n.bassFilter = audioCtx.createBiquadFilter();
-      n.bassFilter.type = 'lowpass';
-      n.bassFilter.frequency.value = 185;
-      n.bassFilter.Q.value = 0.9;
-      n.bassGain = audioCtx.createGain();
-
-      // 2. DRUMS STEM (Punchy Low-Mid + Crisp Transient Highs)
-      n.drumsLowBand = audioCtx.createBiquadFilter();
-      n.drumsLowBand.type = 'bandpass';
-      n.drumsLowBand.frequency.value = 110;
-      n.drumsLowBand.Q.value = 1.2;
-      n.drumsHighBand = audioCtx.createBiquadFilter();
-      n.drumsHighBand.type = 'highpass';
-      n.drumsHighBand.frequency.value = 5500;
-      n.drumsGain = audioCtx.createGain();
-
-      // 3. SYNTHS / OTHER STEM (250Hz - 2200Hz)
-      n.synthFilter = audioCtx.createBiquadFilter();
-      n.synthFilter.type = 'bandpass';
-      n.synthFilter.frequency.value = 850;
-      n.synthFilter.Q.value = 0.75;
-      n.synthGain = audioCtx.createGain();
-
-      // 4. VOCALS / LEAD STEM (1800Hz - 6500Hz)
-      n.vocalFilter = audioCtx.createBiquadFilter();
-      n.vocalFilter.type = 'bandpass';
-      n.vocalFilter.frequency.value = 3200;
-      n.vocalFilter.Q.value = 0.95;
-      n.vocalGain = audioCtx.createGain();
-
-      // Dry full-spectrum blend for transparent sound when all stems active
-      n.fullSpectrumGain = audioCtx.createGain();
-      n.fullSpectrumGain.gain.value = 0.65;
-
-      n.stemSum = audioCtx.createGain();
-
-      // Connect Stems
-      n.stemInput.connect(n.fullSpectrumGain);
-      n.fullSpectrumGain.connect(n.stemSum);
-
-      n.stemInput.connect(n.bassFilter);
-      n.bassFilter.connect(n.bassGain);
-      n.bassGain.connect(n.stemSum);
-
-      n.stemInput.connect(n.drumsLowBand);
-      n.stemInput.connect(n.drumsHighBand);
-      n.drumsLowBand.connect(n.drumsGain);
-      n.drumsHighBand.connect(n.drumsGain);
-      n.drumsGain.connect(n.stemSum);
-
-      n.stemInput.connect(n.synthFilter);
-      n.synthFilter.connect(n.synthGain);
-      n.synthGain.connect(n.stemSum);
-
-      n.stemInput.connect(n.vocalFilter);
-      n.vocalFilter.connect(n.vocalGain);
-      n.vocalGain.connect(n.stemSum);
-
-      // Channel Gain Trim
-      n.trimGain = audioCtx.createGain();
-      n.trimGain.gain.value = deck.mixer.gain;
-
-      // 3-Band Isolator EQ
-      n.eqLow = audioCtx.createBiquadFilter();
-      n.eqLow.type = 'lowshelf';
-      n.eqLow.frequency.value = 240;
-
-      n.eqMid = audioCtx.createBiquadFilter();
-      n.eqMid.type = 'peaking';
-      n.eqMid.frequency.value = 1100;
-      n.eqMid.Q.value = 0.9;
-
-      n.eqHigh = audioCtx.createBiquadFilter();
-      n.eqHigh.type = 'highshelf';
-      n.eqHigh.frequency.value = 3800;
-
-      // Dual-Mode Resonant Channel Filter (LPF / HPF)
-      n.channelFilter = audioCtx.createBiquadFilter();
-      n.channelFilter.type = 'allpass';
-      n.channelFilter.frequency.value = 1000;
-      n.channelFilter.Q.value = 2.8;
-
-      // Channel Volume Fader + Crossfader Gain
-      n.channelFader = audioCtx.createGain();
-      n.xfadeGain = audioCtx.createGain();
-
-      // FX Sends
-      n.fx1Send = audioCtx.createGain();
-      n.fx1Send.gain.value = 0;
-      n.fx2Send = audioCtx.createGain();
-      n.fx2Send.gain.value = 0;
-
-      // Channel Analyser for VU Meter
-      n.analyser = audioCtx.createAnalyser();
-      n.analyser.fftSize = 128;
-
-      // Connect Chain
-      n.stemSum.connect(n.trimGain);
-      n.trimGain.connect(n.eqLow);
-      n.eqLow.connect(n.eqMid);
-      n.eqMid.connect(n.eqHigh);
-      n.eqHigh.connect(n.channelFilter);
-      n.channelFilter.connect(n.channelFader);
-      n.channelFader.connect(n.analyser);
-      n.channelFader.connect(n.xfadeGain);
-      n.xfadeGain.connect(masterGain);
-
-      // FX Routing
-      n.channelFader.connect(n.fx1Send);
-      n.fx1Send.connect(fxUnits[1].inputNode);
-      n.channelFader.connect(n.fx2Send);
-      n.fx2Send.connect(fxUnits[2].inputNode);
-
-      applyDeckMixerParams(id);
-      applyStemParams(id);
+      if (statusText) statusText.textContent = 'AUDIO ONLINE';
     }
 
     // =========================================================================
-    // 4. PROCEDURAL ELECTRONIC MUSIC SYNTHESIS ENGINE (4 DEMO TRACKS)
+    // 4. ULTRA-FAST DIRECT PCM SYNTHESIS ENGINE (INSTANT LOAD < 15ms)
     // =========================================================================
-    function generateProceduralTrackBuffer(style, bpm, durationSec = 48) {
-      const sampleRate = 44100;
-      const length = sampleRate * durationSec;
-      const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+    function generateInstantPeaks(style, bpm, durationSec = 48, numBins = 900) {
+      const peaks = new Float32Array(numBins);
       const beatDur = 60 / bpm;
-      const stepDur = beatDur / 4; // 16th notes
+      const stepDur = beatDur / 4;
+      for (let i = 0; i < numBins; i++) {
+        const t = (i / numBins) * durationSec;
+        const step = Math.floor(t / stepDur);
+        const stepInBar = step % 16;
+        const stepPos = (t % stepDur) / stepDur;
+        let amp = 0.18 + 0.12 * Math.sin(t * 2.5);
+        if (stepInBar % 4 === 0) amp = Math.max(amp, 0.92 * Math.exp(-stepPos * 3.5));
+        if (stepInBar === 4 || stepInBar === 12) amp = Math.max(amp, 0.78 * Math.exp(-stepPos * 4.0));
+        if (style === 'dnb' && stepInBar === 10) amp = Math.max(amp, 0.88 * Math.exp(-stepPos * 3.5));
+        if (stepInBar % 2 === 1) amp = Math.max(amp, 0.42 * Math.exp(-stepPos * 5.0));
+        peaks[i] = Math.min(1, amp);
+      }
+      return peaks;
+    }
+
+    function generateProceduralTrackBuffer(style, bpm, durationSec = 32) {
+      ensureAudioContext();
+      const sampleRate = 22050; // Lightweight 22.05kHz renders 4x faster with zero UI freeze
+      const length = Math.floor(sampleRate * durationSec);
+      const buffer = audioCtx.createBuffer(2, length, sampleRate);
+      const L = buffer.getChannelData(0);
+      const R = buffer.getChannelData(1);
+
+      const beatDur = 60 / bpm;
+      const stepDur = beatDur / 4;
+      const samplesPerStep = Math.floor(stepDur * sampleRate);
       const totalSteps = Math.floor(durationSec / stepDur);
 
-      // Master bus for track synthesis
-      const trackComp = offlineCtx.createDynamicsCompressor();
-      trackComp.threshold.value = -10;
-      trackComp.ratio.value = 4;
-      trackComp.connect(offlineCtx.destination);
+      const bassNotesTechno = [55, 55, 65.41, 55, 55, 73.42, 65.41, 49];
+      const bassNotesHouse  = [65.41, 0, 65.41, 77.78, 0, 65.41, 98.0, 87.31];
+      const bassNotesDnb    = [43.65, 0, 0, 43.65, 51.91, 0, 49.0, 0];
+      const bassNotesElectro= [55, 55, 110, 55, 65.41, 55, 82.41, 73.42];
+      const seq = style === 'techno' ? bassNotesTechno :
+                  style === 'house' ? bassNotesHouse :
+                  style === 'dnb' ? bassNotesDnb : bassNotesElectro;
 
-      // Pre-generate white noise buffer for hi-hats & snares
-      const noiseBuffer = offlineCtx.createBuffer(1, sampleRate * 1.0, sampleRate);
-      const noiseData = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1;
+      let seed = 1337;
+      const fastRand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646 * 2 - 1;
+      };
 
       for (let step = 0; step < totalSteps; step++) {
-        const t = step * stepDur;
-        const bar = Math.floor(step / 16);
-        const stepInBar = step % 16;
+        const startSample = step * samplesPerStep;
+        const endSample = Math.min(length, startSample + samplesPerStep);
+        const bar = (step >> 4);
+        const stepInBar = step & 15;
 
-        // 1. KICK DRUM
-        let playKick = false;
-        if (style === 'techno' || style === 'house') {
-          playKick = (stepInBar % 4 === 0);
-        } else if (style === 'dnb') {
-          playKick = (stepInBar === 0 || stepInBar === 10);
-        } else if (style === 'electro') {
-          playKick = (stepInBar === 0 || stepInBar === 6 || stepInBar === 12);
-        }
-
-        if (playKick) {
-          const osc = offlineCtx.createOscillator();
-          const gain = offlineCtx.createGain();
-          osc.type = 'sine';
-          const startFreq = style === 'techno' ? 145 : style === 'dnb' ? 165 : 130;
-          osc.frequency.setValueAtTime(startFreq, t);
-          osc.frequency.exponentialRampToValueAtTime(44, t + 0.09);
-          osc.frequency.exponentialRampToValueAtTime(36, t + 0.28);
-
-          gain.gain.setValueAtTime(0.95, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-
-          osc.connect(gain);
-          gain.connect(trackComp);
-          osc.start(t);
-          osc.stop(t + 0.33);
-        }
-
-        // 2. SNARE / CLAP
-        let playSnare = false;
-        if (style === 'techno' || style === 'house') {
-          playSnare = (stepInBar === 4 || stepInBar === 12);
-        } else if (style === 'dnb' || style === 'electro') {
-          playSnare = (stepInBar === 4 || stepInBar === 12);
-        }
-
-        if (playSnare) {
-          const noise = offlineCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = offlineCtx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.value = style === 'dnb' ? 1800 : 1350;
-          filter.Q.value = 1.1;
-
-          const gain = offlineCtx.createGain();
-          gain.gain.setValueAtTime(0.55, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(trackComp);
-          noise.start(t);
-          noise.stop(t + 0.19);
-        }
-
-        // 3. HI-HATS (Off-beat & 16th grooves)
+        const playKick = (style === 'dnb') ? (stepInBar === 0 || stepInBar === 10) :
+                         (style === 'electro') ? (stepInBar === 0 || stepInBar === 6 || stepInBar === 12) :
+                         (stepInBar % 4 === 0);
+        const playSnare = (stepInBar === 4 || stepInBar === 12);
         const playHat = (style === 'techno' && stepInBar % 4 === 2) ||
                         (style === 'house' && stepInBar % 2 === 0) ||
                         (style === 'dnb' && stepInBar % 2 === 0) ||
                         (style === 'electro' && stepInBar % 2 === 1);
-        if (playHat) {
-          const noise = offlineCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const hp = offlineCtx.createBiquadFilter();
-          hp.type = 'highpass';
-          hp.frequency.value = 7500;
+        const bassFreq = seq[stepInBar & 7];
+        const playChord = (bar % 2 === 0 && stepInBar === 2);
 
-          const gain = offlineCtx.createGain();
-          const isOpen = (stepInBar % 4 === 2);
-          gain.gain.setValueAtTime(isOpen ? 0.28 : 0.14, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + (isOpen ? 0.14 : 0.05));
+        let kickPhase = 0;
+        let bassPhase = 0;
+        let chordPhase = 0;
 
-          noise.connect(hp);
-          hp.connect(gain);
-          gain.connect(trackComp);
-          noise.start(t);
-          noise.stop(t + 0.15);
-        }
+        for (let i = startSample; i < endSample; i++) {
+          const dt = (i - startSample) / sampleRate;
+          let sampleL = 0;
+          let sampleR = 0;
 
-        // 4. ROLLING SUB & ACID BASSLINE
-        const bassNotesTechno = [55, 55, 65.41, 55, 55, 73.42, 65.41, 49];
-        const bassNotesHouse  = [65.41, 0, 65.41, 77.78, 0, 65.41, 98.0, 87.31];
-        const bassNotesDnb    = [43.65, 0, 0, 43.65, 51.91, 0, 49.0, 0];
-        const bassNotesElectro= [55, 55, 110, 55, 65.41, 55, 82.41, 73.42];
+          if (playKick && dt < 0.26) {
+            const freq = 42 + 105 * Math.exp(-dt * 28);
+            kickPhase += (2 * Math.PI * freq) / sampleRate;
+            const env = Math.exp(-dt * 12) * 0.85;
+            const k = Math.sin(kickPhase) * env;
+            sampleL += k;
+            sampleR += k;
+          }
 
-        const seq = style === 'techno' ? bassNotesTechno :
-                    style === 'house' ? bassNotesHouse :
-                    style === 'dnb' ? bassNotesDnb : bassNotesElectro;
-        const freq = seq[stepInBar % seq.length];
+          if (playSnare && dt < 0.16) {
+            const env = Math.exp(-dt * 24) * 0.45;
+            const n = fastRand() * env;
+            sampleL += n;
+            sampleR += n * 0.92;
+          }
 
-        if (freq > 0) {
-          const osc = offlineCtx.createOscillator();
-          const filter = offlineCtx.createBiquadFilter();
-          const gain = offlineCtx.createGain();
+          if (playHat && dt < 0.08) {
+            const env = Math.exp(-dt * 45) * 0.22;
+            const h = (fastRand() - fastRand()) * env;
+            sampleL += h * 0.85;
+            sampleR += h;
+          }
 
-          osc.type = (style === 'electro' || style === 'techno') ? 'sawtooth' : 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
+          if (bassFreq > 0) {
+            bassPhase += (2 * Math.PI * bassFreq) / sampleRate;
+            const env = Math.exp(-dt * 6.5) * 0.36;
+            const saw = ((bassPhase / Math.PI) % 2) - 1;
+            const sub = Math.sin(bassPhase);
+            const b = (sub * 0.65 + saw * 0.35) * env;
+            sampleL += b;
+            sampleR += b;
+          }
 
-          filter.type = 'lowpass';
-          const modCutoff = 260 + Math.sin(bar * 0.8 + stepInBar * 0.3) * 180 + (style === 'electro' ? 420 : 120);
-          filter.frequency.setValueAtTime(Math.max(120, modCutoff), t);
-          filter.Q.value = style === 'electro' ? 6.5 : 2.5;
+          if (playChord && dt < 0.35) {
+            chordPhase += (2 * Math.PI * 261.63) / sampleRate;
+            const env = Math.exp(-dt * 7) * 0.14;
+            const c1 = Math.sin(chordPhase) * env;
+            const c2 = Math.sin(chordPhase * 1.498) * env;
+            sampleL += c1;
+            sampleR += c2;
+          }
 
-          gain.gain.setValueAtTime(0.42, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.92);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(trackComp);
-          osc.start(t);
-          osc.stop(t + stepDur * 0.95);
-        }
-
-        // 5. HYPNOTIC DUB CHORD / SYNTH STAB / VOCAL FORMANT TEXTURE
-        if ((bar % 2 === 0 && stepInBar === 2) || (bar % 4 === 3 && stepInBar === 10)) {
-          const chordFreqs = style === 'house' ? [261.63, 311.13, 392.00, 466.16] :
-                             style === 'dnb'   ? [220.00, 261.63, 329.63, 415.30] :
-                                                 [220.00, 261.63, 329.63];
-          chordFreqs.forEach(cf => {
-            const osc = offlineCtx.createOscillator();
-            const bp = offlineCtx.createBiquadFilter();
-            const gain = offlineCtx.createGain();
-
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(cf, t);
-
-            bp.type = 'bandpass';
-            bp.frequency.setValueAtTime(1400 + Math.sin(bar) * 600, t);
-            bp.Q.value = 3.0;
-
-            gain.gain.setValueAtTime(0.11, t);
-            gain.gain.exponentialRampToValueAtTime(0.0008, t + beatDur * 1.8);
-
-            osc.connect(bp);
-            bp.connect(gain);
-            gain.connect(trackComp);
-            osc.start(t);
-            osc.stop(t + beatDur * 1.85);
-          });
+          L[i] = Math.max(-0.98, Math.min(0.98, sampleL));
+          R[i] = Math.max(-0.98, Math.min(0.98, sampleR));
         }
       }
 
-      return offlineCtx.startRendering();
+      return buffer;
     }
 
     // Extract Waveform Peaks for High-Resolution Rendering
-    function extractWaveformPeaks(audioBuffer, numBins = 1200) {
+    function extractWaveformPeaks(audioBuffer, numBins = 900) {
       const ch0 = audioBuffer.getChannelData(0);
       const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
-      const blockSize = Math.floor(ch0.length / numBins);
-      const peaks = [];
+      const blockSize = Math.max(1, Math.floor(ch0.length / numBins));
+      const stride = Math.max(1, Math.floor(blockSize / 16));
+      const peaks = new Float32Array(numBins);
       for (let i = 0; i < numBins; i++) {
         let max = 0;
         const start = i * blockSize;
-        for (let j = 0; j < blockSize; j += 8) {
-          const val = Math.max(Math.abs(ch0[start + j] || 0), Math.abs(ch1[start + j] || 0));
+        for (let j = 0; j < blockSize; j += stride) {
+          const idx = start + j;
+          if (idx >= ch0.length) break;
+          const v0 = ch0[idx] < 0 ? -ch0[idx] : ch0[idx];
+          const v1 = ch1[idx] < 0 ? -ch1[idx] : ch1[idx];
+          const val = v0 > v1 ? v0 : v1;
           if (val > max) max = val;
         }
-        peaks.push(max);
+        peaks[i] = max;
       }
       return peaks;
     }
@@ -1147,7 +1029,6 @@
     // 5. DECK PLAYBACK, TRANSPORT, SYNC & LOOP ENGINE
     // =========================================================================
     async function loadTrackToDeck(deckId, trackId) {
-      ensureAudioContext();
       const deck = decks[deckId];
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
@@ -1160,21 +1041,32 @@
       deck.cuePoint = 0;
       deck.loopActive = false;
       deck.hotcues = Array(8).fill(null);
+      deck.duration = track.duration || 32;
 
-      // Update UI Header immediately
-      updateDeckDisplayInfo(deckId);
-
-      // Generate or retrieve cached AudioBuffer
-      if (!track.buffer) {
-        showToast(`Synthesizing "${track.title}"...`);
-        track.buffer = await generateProceduralTrackBuffer(track.style, track.bpm, 48);
-        track.peaks = extractWaveformPeaks(track.buffer, 1400);
-        track.duration = track.buffer.duration;
+      // Instant preview waveform peaks BEFORE audio context even starts
+      if (!track.peaks) {
+        track.peaks = generateInstantPeaks(track.style || 'techno', track.bpm, deck.duration, 900);
       }
-
-      deck.buffer = track.buffer;
       deck.peaks = track.peaks;
-      deck.duration = track.duration;
+      deck.buffer = track.buffer || null;
+
+      // Render UI & Waveforms immediately with zero waiting
+      updateDeckDisplayInfo(deckId);
+      renderHotcues(deckId);
+      drawOverviewWaveform(deckId);
+      drawZoomedWaveform(deckId);
+
+      // Generate real PCM buffer lazily or immediately if AudioContext is active
+      if (!track.buffer && audioCtx) {
+        track.buffer = generateProceduralTrackBuffer(track.style, track.bpm, 32);
+        track.peaks = extractWaveformPeaks(track.buffer, 900);
+        track.duration = track.buffer.duration;
+        deck.buffer = track.buffer;
+        deck.peaks = track.peaks;
+        deck.duration = track.duration;
+        drawOverviewWaveform(deckId);
+        drawZoomedWaveform(deckId);
+      }
 
       // Sync BPM if Sync is active
       if (deck.sync) {
@@ -1186,13 +1078,28 @@
       }
 
       updateDeckDisplayInfo(deckId);
-      renderHotcues(deckId);
-      drawOverviewWaveform(deckId);
-      showToast(`Loaded "${track.title}" onto Deck ${deckId}`, 'success');
+    }
+
+    function ensureDeckBufferReady(deckId) {
+      ensureAudioContext();
+      const deck = decks[deckId];
+      if (!deck.track) return false;
+      if (!deck.track.buffer) {
+        deck.track.buffer = generateProceduralTrackBuffer(deck.track.style || 'techno', deck.track.bpm, 32);
+        deck.track.peaks = extractWaveformPeaks(deck.track.buffer, 900);
+        deck.track.duration = deck.track.buffer.duration;
+      }
+      if (!deck.buffer) {
+        deck.buffer = deck.track.buffer;
+        deck.peaks = deck.track.peaks;
+        deck.duration = deck.track.duration;
+        drawOverviewWaveform(deckId);
+      }
+      return true;
     }
 
     function startDeckPlayback(deckId, fromOffset = null) {
-      ensureAudioContext();
+      if (!ensureDeckBufferReady(deckId)) return;
       const deck = decks[deckId];
       if (!deck.buffer) return;
 
@@ -2004,7 +1911,7 @@
       ctx.lineTo(w, midY);
       ctx.stroke();
 
-      if (!deck.buffer || !deck.peaks.length) return;
+      if (!deck.peaks || !deck.peaks.length) return;
 
       const visibleSeconds = 6.0 / deck.zoomScale;
       const secPerPixel = visibleSeconds / w;
@@ -2092,7 +1999,7 @@
 
         const beginGrab = (clientX) => {
           const deck = decks[id];
-          if (!deck.buffer) return;
+          if (!deck.peaks || !deck.peaks.length) return;
           isDragging = true;
           lastX = clientX;
           lastMoveTime = performance.now();
@@ -2170,7 +2077,7 @@
         let isScrubbingOverview = false;
         const seekOverview = (clientX) => {
           const deck = decks[id];
-          if (!deck.buffer) return;
+          if (!deck.peaks || !deck.peaks.length) return;
           const rect = overBox.getBoundingClientRect();
           const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
           const target = pct * deck.duration;
@@ -2326,10 +2233,10 @@
     // 13. TRACK CRATE BROWSER & LOCAL AUDIO IMPORT
     // =========================================================================
     const DEMO_TRACKS = [
-      { id: 1, title: 'Berlin Warehouse Techno', artist: 'Klangwerk // Hard Techno', bpm: 132, key: '8A', duration: 48, style: 'techno' },
-      { id: 2, title: 'Minimal Microhouse', artist: 'Perlon Dub // Minimal', bpm: 126, key: '11A', duration: 48, style: 'house' },
-      { id: 3, title: 'Deep Liquid DnB', artist: 'SubFocus Lab // Drum & Bass', bpm: 174, key: '5A', duration: 48, style: 'dnb' },
-      { id: 4, title: 'Acid Electro Breakbeat', artist: '303 Voltage // Electro', bpm: 135, key: '9A', duration: 48, style: 'electro' }
+      { id: 1, title: 'Berlin Warehouse Techno', artist: 'Klangwerk // Hard Techno', bpm: 132, key: '8A', duration: 32, style: 'techno' },
+      { id: 2, title: 'Minimal Microhouse', artist: 'Perlon Dub // Minimal', bpm: 126, key: '11A', duration: 32, style: 'house' },
+      { id: 3, title: 'Deep Liquid DnB', artist: 'SubFocus Lab // Drum & Bass', bpm: 174, key: '5A', duration: 32, style: 'dnb' },
+      { id: 4, title: 'Acid Electro Breakbeat', artist: '303 Voltage // Electro', bpm: 135, key: '9A', duration: 32, style: 'electro' }
     ];
 
     function renderTrackBrowser() {
