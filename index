@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRAKTOR PRO WEB // 4-Deck Stem & FX Workstation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tk: {
+              bg: '#111214',
+              panel: '#1A1C20',
+              surface: '#22252A',
+              border: '#2E3238',
+              cyan: '#00A8E8',
+              orange: '#FF6B00',
+              green: '#00E676',
+              red: '#FF2A55',
+              yellow: '#FFD600',
+              purple: '#B388FF'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #191D24 0%, #0B0C0F 65%, #07080A 100%);
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Modern Glass & Studio Hardware Surfaces */
+    .tk-glass-panel {
+      background: linear-gradient(180deg, rgba(28, 31, 38, 0.92) 0%, rgba(19, 21, 26, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .tk-recessed {
+      background: rgba(9, 10, 13, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+    /* Custom Pro Hardware Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0C0F; }
+    ::-webkit-scrollbar-thumb { background: #2E3238; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Hardware Faders */
+    input[type="range"].tk-fader-v {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].tk-fader-v::-webkit-slider-runnable-track {
+      width: 6px;
+      background: #0D0E10;
+      border: 1px solid #2E3238;
+      border-radius: 3px;
+    }
+    input[type="range"].tk-fader-v::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 28px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #4B5563 0%, #1F2937 100%);
+      border: 1px solid #9CA3AF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.3);
+      margin-left: -12px;
+    }
+
+    /* Crossfader */
+    input[type="range"].tk-crossfader {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].tk-crossfader::-webkit-slider-runnable-track {
+      height: 8px;
+      background: #0B0C0E;
+      border: 1px solid #2E3238;
+      border-radius: 4px;
+    }
+    input[type="range"].tk-crossfader::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 28px;
+      width: 18px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #374151 0%, #6B7280 50%, #374151 100%);
+      border: 1px solid #D1D5DB;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.9);
+      margin-top: -11px;
+    }
+
+    /* Hardware Rotary Knob */
+    .tk-knob {
+      position: relative;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #383C44, #141619);
+      border: 1.5px solid #0A0B0D;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.75), inset 0 1px 1px rgba(255,255,255,0.12);
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .tk-knob-indicator {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 2px;
+      height: 36%;
+      margin-left: -1px;
+      border-radius: 1px;
+      transform-origin: 50% 100%;
+    }
+
+    /* LED Button Glows */
+    .led-cyan-active {
+      background-color: #00A8E8 !important;
+      color: #05131A !important;
+      box-shadow: 0 0 12px rgba(0, 168, 232, 0.65);
+      border-color: #7DD3FC !important;
+    }
+    .led-orange-active {
+      background-color: #FF6B00 !important;
+      color: #1A0B00 !important;
+      box-shadow: 0 0 12px rgba(255, 107, 0, 0.65);
+      border-color: #FDBA74 !important;
+    }
+    .led-green-active {
+      background-color: #00E676 !important;
+      color: #031A0E !important;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.65);
+      border-color: #6EE7B7 !important;
+    }
+    .led-red-active {
+      background-color: #FF2A55 !important;
+      color: #FFF !important;
+      box-shadow: 0 0 12px rgba(255, 42, 85, 0.7);
+      border-color: #FDA4AF !important;
+    }
+
+    /* Platter spin animation */
+    @keyframes spinPlatter {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .platter-spinning {
+      animation: spinPlatter 1.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-xs selection:bg-tk-cyan selection:text-black">
+
+  <!-- TOP HEADER / MASTER CLOCK / PHASE METER / FX UNITS -->
+  <header class="tk-glass-panel border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+    <!-- Brand & Layout Switcher -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-tk-cyan via-blue-500 to-indigo-700 flex items-center justify-center font-extrabold text-black text-sm shadow-[0_0_15px_rgba(0,168,232,0.45)]">T</div>
+        <div>
+          <div class="font-extrabold tracking-wider text-white text-xs leading-none flex items-center gap-1.5">
+            TRAKTOR <span class="text-tk-cyan">PRO 4</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-tk-cyan/15 border border-tk-cyan/30 text-[8px] text-tk-cyan font-mono">STUDIO UI</span>
+          </div>
+          <div class="text-[9px] font-mono text-slate-400 tracking-widest mt-0.5">WEB AUDIO WORKSTATION</div>
+        </div>
+      </div>
+
+      <!-- 2-Deck / 4-Deck Toggle -->
+      <div class="flex tk-recessed p-0.5 rounded-lg">
+        <button id="btn-layout-2" onclick="setDeckLayout(2)" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-tk-surface text-white shadow transition">2 DECKS</button>
+        <button id="btn-layout-4" onclick="setDeckLayout(4)" class="px-2.5 py-1 rounded-md text-[10px] font-bold text-slate-400 hover:text-white transition">4 DECKS (C/D)</button>
+      </div>
+
+      <!-- Audio Engine Init Badge -->
+      <button id="btn-audio-status" onclick="ensureAudioContext()" class="px-2.5 py-1 rounded-full border border-tk-green/40 bg-tk-green/10 text-tk-green font-mono text-[10px] flex items-center gap-1.5 hover:bg-tk-green/20 transition shadow-[0_0_12px_rgba(0,230,118,0.15)]">
+        <span id="audio-dot" class="w-2 h-2 rounded-full bg-tk-green animate-pulse"></span>
+        <span id="audio-status-text">ENGINE READY</span>
+      </button>
+    </div>
+
+    <!-- CENTER: MASTER CLOCK & PHASE SYNC METER -->
+    <div class="flex items-center gap-3 tk-recessed px-3.5 py-1.5 rounded-xl">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[9px] font-bold text-slate-400 uppercase">MASTER</span>
+        <button id="master-clock-btn" onclick="cycleMasterDeck()" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 font-mono font-bold text-[11px] text-tk-cyan hover:border-tk-cyan transition">DECK A</button>
+      </div>
+
+      <div class="h-5 w-[1px] bg-white/10"></div>
+
+      <!-- Master BPM Display -->
+      <div class="flex items-center gap-1">
+        <button onclick="nudgeMasterBpm(-0.1)" class="w-5 h-5 rounded-md bg-tk-surface hover:bg-slate-700 text-slate-300 font-bold">-</button>
+        <div class="px-2.5 py-0.5 bg-black/90 rounded-md border border-white/10 font-mono font-bold text-sm text-white tracking-tight shadow-inner" id="master-bpm-display">132.00</div>
+        <button onclick="nudgeMasterBpm(0.1)" class="w-5 h-5 rounded-md bg-tk-surface hover:bg-slate-700 text-slate-300 font-bold">+</button>
+      </div>
+
+      <div class="h-5 w-[1px] bg-white/10"></div>
+
+      <!-- Phase Sync Meter (A vs B) -->
+      <div class="flex flex-col items-center w-28">
+        <div class="flex justify-between w-full text-[8px] font-mono text-slate-400 mb-0.5">
+          <span class="text-tk-cyan">A</span>
+          <span>PHASE</span>
+          <span class="text-tk-orange">B</span>
+        </div>
+        <div class="w-full h-2 bg-black rounded-full border border-white/10 relative overflow-hidden">
+          <div class="absolute left-1/2 top-0 bottom-0 w-[2px] bg-white/60 -translate-x-1/2 z-10"></div>
+          <div id="phase-meter-bar" class="absolute top-0 bottom-0 w-3 bg-tk-green rounded-full transition-all duration-75" style="left: calc(50% - 6px);"></div>
+        </div>
+      </div>
+
+      <!-- Beat Phase LEDs (1-2-3-4) -->
+      <div class="flex items-center gap-1" id="master-beat-leds">
+        <span class="w-2.5 h-2.5 rounded-sm bg-tk-orange/30 border border-white/10"></span>
+        <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-white/10"></span>
+        <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-white/10"></span>
+        <span class="w-2.5 h-2.5 rounded-sm bg-slate-800 border border-white/10"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT: MIX RECORDER, CPU/LIMITER, SHORTCUTS -->
+    <div class="flex items-center gap-2">
+      <!-- Record Mix Button -->
+      <button id="btn-record-mix" onclick="toggleMixRecording()" class="px-3 py-1.5 rounded-lg bg-tk-surface/90 border border-white/10 hover:border-tk-red text-slate-200 font-semibold text-[11px] flex items-center gap-1.5 transition shadow">
+        <span id="rec-dot" class="w-2.5 h-2.5 rounded-full bg-tk-red"></span>
+        <span id="rec-label">REC MIX</span>
+        <span id="rec-timer" class="font-mono text-[10px] text-slate-400 hidden">00:00</span>
+      </button>
+
+      <!-- Quick Guide Modal Button -->
+      <button onclick="toggleHelpModal(true)" class="px-3 py-1.5 rounded-lg bg-tk-surface/90 border border-white/10 hover:border-tk-cyan text-slate-300 font-semibold text-[11px] transition shadow">
+        ? SHORTCUTS
+      </button>
+    </div>
+  </header>
+
+  <!-- DUAL FX UNITS BAR (FX UNIT 1 & FX UNIT 2) -->
+  <section class="px-3 pt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <!-- FX UNIT 1 -->
+    <div id="fx-unit-1" class="tk-glass-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-tk-cyan/20 text-tk-cyan font-mono font-bold text-[10px] border border-tk-cyan/40">FX 1</span>
+        <button id="fx1-mode-btn" onclick="toggleFxMode(1)" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[10px] font-bold text-slate-200 hover:border-tk-cyan">SINGLE</button>
+        <select id="fx1-select" onchange="changeFxType(1, this.value)" class="tk-recessed rounded-md px-2 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-tk-cyan">
+          <option value="delay">Tape Delay</option>
+          <option value="reverb">Dark Hall Reverb</option>
+          <option value="filter">Resonant LFO Filter</option>
+          <option value="gater">Trance Gater</option>
+          <option value="flanger">Jet Flanger</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3" id="fx1-knobs-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- FX UNIT 2 -->
+    <div id="fx-unit-2" class="tk-glass-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md bg-tk-orange/20 text-tk-orange font-mono font-bold text-[10px] border border-tk-orange/40">FX 2</span>
+        <button id="fx2-mode-btn" onclick="toggleFxMode(2)" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[10px] font-bold text-slate-200 hover:border-tk-orange">GROUP</button>
+        <select id="fx2-select" onchange="changeFxType(2, this.value)" class="tk-recessed rounded-md px-2 py-1 text-[11px] font-semibold text-white focus:outline-none focus:border-tk-orange">
+          <option value="reverb">Dark Hall Reverb</option>
+          <option value="delay">Tape Delay</option>
+          <option value="filter">Resonant LFO Filter</option>
+          <option value="gater">Trance Gater</option>
+          <option value="flanger">Jet Flanger</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3" id="fx2-knobs-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- PARALLEL HIGH-RESOLUTION BEATGRID WAVEFORMS (DECK A & DECK B) -->
+  <section class="px-3 pt-2 grid grid-cols-1 lg:grid-cols-2 gap-3">
+    <!-- DECK A ZOOMED WAVEFORM -->
+    <div class="tk-glass-panel rounded-xl p-2 relative border border-tk-cyan/25">
+      <div class="flex items-center justify-between text-[10px] mb-1.5 px-1">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-tk-cyan text-black font-extrabold text-[9px]">DECK A</span>
+          <span id="wf-title-A" class="font-bold text-white truncate max-w-[180px]">Loading...</span>
+          <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/5 text-[9px] text-slate-400 font-mono">↔ DRAG / SCROLL ZOOM</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono">
+          <span id="wf-key-A" class="px-1.5 py-0.5 rounded bg-tk-cyan/15 border border-tk-cyan/30 text-tk-cyan font-bold">8A</span>
+          <span id="wf-bpm-A" class="text-white font-bold">132.00 BPM</span>
+          <span id="wf-rem-A" class="text-slate-400">-00:00.0</span>
+        </div>
+      </div>
+      <div class="relative w-full h-24 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-A">
+        <canvas id="zoom-canvas-A" class="w-full h-full block"></canvas>
+        <!-- Center Playhead -->
+        <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
+        <!-- Scrub Status Pill -->
+        <div id="scrub-badge-A" class="hidden absolute top-1.5 left-2 px-2 py-0.5 rounded-full bg-tk-cyan text-black font-mono font-extrabold text-[9px] z-20 shadow">SCRUBBING</div>
+        <div class="absolute top-1.5 right-1.5 flex gap-1 z-20">
+          <button onclick="zoomWaveform('A', 1.25)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">+</button>
+          <button onclick="zoomWaveform('A', 0.8)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">-</button>
+        </div>
+      </div>
+      <!-- Overview Stripe Waveform A (Draggable & Clickable) -->
+      <div class="relative w-full h-7 bg-[#07080B] rounded-lg border border-white/10 mt-1.5 overflow-hidden cursor-pointer touch-none" id="overview-container-A">
+        <canvas id="overview-canvas-A" class="w-full h-full block"></canvas>
+        <div id="overview-viewport-A" class="absolute top-0 bottom-0 bg-tk-cyan/15 border-x border-tk-cyan/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
+        <div id="overview-playhead-A" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- DECK B ZOOMED WAVEFORM -->
+    <div class="tk-glass-panel rounded-xl p-2 relative border border-tk-orange/25">
+      <div class="flex items-center justify-between text-[10px] mb-1.5 px-1">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-tk-orange text-black font-extrabold text-[9px]">DECK B</span>
+          <span id="wf-title-B" class="font-bold text-white truncate max-w-[180px]">Loading...</span>
+          <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/5 text-[9px] text-slate-400 font-mono">↔ DRAG / SCROLL ZOOM</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono">
+          <span id="wf-key-B" class="px-1.5 py-0.5 rounded bg-tk-orange/15 border border-tk-orange/30 text-tk-orange font-bold">11A</span>
+          <span id="wf-bpm-B" class="text-white font-bold">126.00 BPM</span>
+          <span id="wf-rem-B" class="text-slate-400">-00:00.0</span>
+        </div>
+      </div>
+      <div class="relative w-full h-24 bg-[#07080B] rounded-lg border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing touch-none shadow-inner" id="zoom-container-B">
+        <canvas id="zoom-canvas-B" class="w-full h-full block"></canvas>
+        <!-- Center Playhead -->
+        <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-tk-red z-10 pointer-events-none shadow-[0_0_10px_#FF2A55]"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2.5 h-1.5 bg-tk-red rounded-b-sm z-10 pointer-events-none"></div>
+        <!-- Scrub Status Pill -->
+        <div id="scrub-badge-B" class="hidden absolute top-1.5 left-2 px-2 py-0.5 rounded-full bg-tk-orange text-black font-mono font-extrabold text-[9px] z-20 shadow">SCRUBBING</div>
+        <div class="absolute top-1.5 right-1.5 flex gap-1 z-20">
+          <button onclick="zoomWaveform('B', 1.25)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">+</button>
+          <button onclick="zoomWaveform('B', 0.8)" class="w-5 h-5 rounded-md bg-black/80 border border-white/15 text-slate-300 hover:text-white text-xs font-bold">-</button>
+        </div>
+      </div>
+      <!-- Overview Stripe Waveform B (Draggable & Clickable) -->
+      <div class="relative w-full h-7 bg-[#07080B] rounded-lg border border-white/10 mt-1.5 overflow-hidden cursor-pointer touch-none" id="overview-container-B">
+        <canvas id="overview-canvas-B" class="w-full h-full block"></canvas>
+        <div id="overview-viewport-B" class="absolute top-0 bottom-0 bg-tk-orange/15 border-x border-tk-orange/70 pointer-events-none" style="left: 0%; width: 12%;"></div>
+        <div id="overview-playhead-B" class="absolute top-0 bottom-0 w-[2px] bg-white z-10 pointer-events-none shadow-[0_0_6px_#FFF]" style="left: 0%;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSTATION GRID: DECK A | CENTRAL PRO MIXER | DECK B -->
+  <main class="flex-1 px-3 py-2 grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+    
+    <!-- LEFT COLUMN: DECK A (+ Optional DECK C) -->
+    <div class="xl:col-span-4 flex flex-col gap-3" id="left-decks-col">
+      <!-- Deck A injected by JS -->
+    </div>
+
+    <!-- CENTER COLUMN: TRAKTOR Z2 / S4 PRO MIXER -->
+    <div class="xl:col-span-4 tk-glass-panel rounded-xl p-3 flex flex-col justify-between">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
+        <span class="text-[10px] font-extrabold tracking-widest text-slate-300">INTERNAL PRO MIXER</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[9px] font-mono text-slate-400">XFADE CURVE:</span>
+          <button id="xfade-curve-btn" onclick="toggleCrossfaderCurve()" class="px-2 py-0.5 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold text-tk-cyan">SMOOTH</button>
+        </div>
+      </div>
+
+      <!-- Mixer Channels Row -->
+      <div class="grid grid-cols-3 gap-2 flex-1 items-stretch">
+        <!-- CHANNEL A -->
+        <div id="mixer-ch-A" class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between"></div>
+
+        <!-- MASTER / BOOTH / HEADPHONE CUE STRIP -->
+        <div class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between">
+          <div class="text-center w-full">
+            <div class="text-[9px] font-extrabold tracking-wider text-slate-400 mb-1.5">MASTER OUT</div>
+            <div class="flex justify-center gap-3 mb-2">
+              <div class="flex flex-col items-center" id="knob-master-vol"></div>
+              <div class="flex flex-col items-center" id="knob-cue-mix"></div>
+            </div>
+            <!-- Limiter LED -->
+            <div class="flex items-center justify-center gap-1.5 bg-black/70 py-1 px-2 rounded-md border border-white/10 mb-2">
+              <span id="limiter-led" class="w-2 h-2 rounded-full bg-slate-700"></span>
+              <span class="text-[9px] font-mono text-slate-400">LIMITER</span>
+            </div>
+          </div>
+
+          <!-- Stereo Master Peak VU Meter -->
+          <div class="flex-1 w-full flex flex-col items-center justify-center my-1">
+            <div class="text-[8px] font-mono text-slate-500 mb-1">MASTER L / R</div>
+            <div class="flex gap-1.5 h-36 bg-black p-1.5 rounded-md border border-white/10">
+              <div class="w-3 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-l"></div>
+              <div class="w-3 h-full bg-slate-900 rounded-sm overflow-hidden flex flex-col justify-end" id="vu-master-r"></div>
+            </div>
+          </div>
+
+          <!-- Snap & Quantize Toggles -->
+          <div class="w-full grid grid-cols-2 gap-1 mt-2">
+            <button id="btn-snap" onclick="toggleSnap()" class="py-1 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold led-cyan-active">SNAP</button>
+            <button id="btn-quant" onclick="toggleQuant()" class="py-1 rounded-md bg-tk-surface border border-white/10 text-[9px] font-bold led-cyan-active">QUANT</button>
+          </div>
+        </div>
+
+        <!-- CHANNEL B -->
+        <div id="mixer-ch-B" class="tk-recessed rounded-lg p-2 flex flex-col items-center justify-between"></div>
+      </div>
+
+      <!-- Optional C & D Mini Mixer Strip (Visible in 4-Deck Mode) -->
+      <div id="mixer-cd-strip" class="hidden grid-cols-2 gap-2 mt-2 pt-2 border-t border-white/10">
+        <div id="mixer-ch-C" class="tk-recessed rounded-lg p-1.5 flex items-center justify-between"></div>
+        <div id="mixer-ch-D" class="tk-recessed rounded-lg p-1.5 flex items-center justify-between"></div>
+      </div>
+
+      <!-- PRO CROSSFADER SECTION -->
+      <div class="mt-3 pt-2 border-t border-white/10">
+        <div class="flex justify-between text-[9px] font-mono font-bold mb-1 px-1">
+          <span class="text-tk-cyan">&lt; DECK A / C</span>
+          <button onclick="centerCrossfader()" class="text-slate-400 hover:text-white underline">CENTER</button>
+          <span class="text-tk-orange">DECK B / D &gt;</span>
+        </div>
+        <div class="tk-recessed rounded-lg px-3 py-2 flex items-center">
+          <input type="range" id="crossfader-slider" min="-1" max="1" step="0.01" value="0" oninput="setCrossfader(this.value)" class="w-full tk-crossfader" />
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: DECK B (+ Optional DECK D) -->
+    <div class="xl:col-span-4 flex flex-col gap-3" id="right-decks-col">
+      <!-- Deck B injected by JS -->
+    </div>
+  </main>
+
+  <!-- BOTTOM CRATE & TRACK BROWSER -->
+  <footer class="tk-glass-panel border-t border-white/10 px-3 py-2 mt-auto">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleBrowserCollapse()" class="px-2.5 py-1 rounded-lg bg-tk-surface border border-white/10 text-slate-200 font-bold text-[10px] hover:border-tk-cyan">
+          <span id="browser-toggle-icon">▼</span> TRACK COLLECTION
+        </button>
+        <div class="relative">
+          <input type="text" id="track-search" oninput="renderTrackBrowser()" placeholder="Search title, artist, BPM, key..." class="tk-recessed rounded-lg px-3 py-1 text-[11px] text-white w-56 focus:outline-none focus:border-tk-cyan" />
+        </div>
+        <select id="track-sort" onchange="renderTrackBrowser()" class="tk-recessed rounded-lg px-2.5 py-1 text-[11px] text-slate-300">
+          <option value="default">Sort: Default Crate</option>
+          <option value="bpm">Sort: BPM</option>
+          <option value="key">Sort: Musical Key</option>
+          <option value="title">Sort: Title</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="px-3 py-1 rounded-lg bg-tk-cyan/15 border border-tk-cyan/50 text-tk-cyan hover:bg-tk-cyan hover:text-black font-bold text-[11px] cursor-pointer transition flex items-center gap-1.5">
+          <span>+ IMPORT AUDIO FILES (MP3 / WAV / OGG)</span>
+          <input type="file" id="audio-file-input" accept="audio/*" multiple onchange="handleFileUpload(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Track Table -->
+    <div id="browser-table-wrapper" class="max-h-44 overflow-y-auto rounded-lg border border-white/10 bg-black/50">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[#15171A] text-[10px] font-mono uppercase text-slate-400 sticky top-0 z-10 border-b border-white/10">
+          <tr>
+            <th class="py-1.5 px-2.5">#</th>
+            <th class="py-1.5 px-2.5">Title</th>
+            <th class="py-1.5 px-2.5">Artist / Genre</th>
+            <th class="py-1.5 px-2.5">BPM</th>
+            <th class="py-1.5 px-2.5">Key</th>
+            <th class="py-1.5 px-2.5">Time</th>
+            <th class="py-1.5 px-2.5 text-right">Load to Deck</th>
+          </tr>
+        </thead>
+        <tbody id="track-list-body" class="divide-y divide-white/5 text-[11px]">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION / MESSAGE BOX -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- KEYBOARD SHORTCUTS & GUIDE MODAL -->
+  <div id="help-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-tk-panel border border-tk-border rounded-xl max-w-2xl w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-tk-border pb-3 mb-4">
+        <h2 class="text-base font-extrabold text-white tracking-wide">TRAKTOR PRO 4 WEB // WORKSTATION GUIDE & SHORTCUTS</h2>
+        <button onclick="toggleHelpModal(false)" class="w-7 h-7 rounded bg-tk-surface text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-tk-bg p-3 rounded border border-tk-border">
+          <h3 class="font-bold text-tk-cyan mb-2 uppercase">Deck A Shortcuts</h3>
+          <ul class="space-y-1.5 font-mono text-[11px] text-slate-300">
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">Q</span> : Play / Pause Deck A</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">W</span> : Cue / Return to Cue A</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">E</span> : Beat Sync Deck A</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">1 - 4</span> : Trigger Hotcues 1-4 (A)</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">A / S</span> : Pitch Bend - / + (A)</li>
+          </ul>
+        </div>
+        <div class="bg-tk-bg p-3 rounded border border-tk-border">
+          <h3 class="font-bold text-tk-orange mb-2 uppercase">Deck B Shortcuts</h3>
+          <ul class="space-y-1.5 font-mono text-[11px] text-slate-300">
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">U</span> : Play / Pause Deck B</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">I</span> : Cue / Return to Cue B</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">O</span> : Beat Sync Deck B</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">7 - 0</span> : Trigger Hotcues 1-4 (B)</li>
+            <li><span class="px-1.5 py-0.5 bg-tk-surface rounded text-white">J / K</span> : Pitch Bend - / + (B)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 bg-tk-bg p-3 rounded border border-tk-border text-[11px] text-slate-300 space-y-1">
+        <p><strong class="text-tk-green">Pro Tip — Stems Isolation:</strong> Use the <strong>DRUMS / BASS / SYNTH / VOCAL</strong> pads on any deck to mute or solo frequency stems in real time.</p>
+        <p><strong class="text-tk-cyan">Waveform Scrubbing:</strong> Click and drag directly on the zoomed beatgrid waveforms to scratch/nudge tracks, or click the overview stripe to jump instantly.</p>
+        <p><strong class="text-tk-orange">Drag & Drop:</strong> Drag local MP3, WAV, or OGG audio files straight from your computer onto Deck A or Deck B.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & AUDIO ARCHITECTURE
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let masterLimiter = null;
+    let masterAnalyserL = null;
+    let masterAnalyserR = null;
+    let masterSplitter = null;
+    let recordDest = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordStartTime = 0;
+
+    // Global Workstation Settings
+    const state = {
+      layoutDecks: 2, // 2 or 4
+      masterDeck: 'A',
+      masterBpm: 132.0,
+      snap: true,
+      quantize: true,
+      crossfader: 0, // -1 (A) to +1 (B)
+      xfadeCurve: 'SMOOTH', // 'SMOOTH' or 'CUT'
+      masterVol: 0.85,
+      cueMix: 0.5,
+      tracks: [],
+      nextTrackId: 1
+    };
+
+    // FX Units State
+    const fxUnits = {
+      1: {
+        mode: 'SINGLE', // SINGLE or GROUP
+        type: 'delay',
+        dryWet: 0.0,
+        param1: 0.45,
+        param2: 0.4,
+        param3: 0.5,
+        inputNode: null,
+        outputNode: null,
+        wetGain: null,
+        dryGain: null,
+        delayNode: null,
+        feedbackGain: null,
+        filterNode: null,
+        convolverNode: null,
+        gaterGain: null
+      },
+      2: {
+        mode: 'GROUP',
+        type: 'reverb',
+        dryWet: 0.0,
+        param1: 0.6,
+        param2: 0.5,
+        param3: 0.35,
+        inputNode: null,
+        outputNode: null,
+        wetGain: null,
+        dryGain: null,
+        delayNode: null,
+        feedbackGain: null,
+        filterNode: null,
+        convolverNode: null,
+        gaterGain: null
+      }
+    };
+
+    // Deck Configuration Factory
+    function createDeckState(id, accentColor) {
+      return {
+        id,
+        color: accentColor, // 'cyan' or 'orange'
+        track: null,
+        buffer: null,
+        peaks: [],
+        sourceNode: null,
+        isPlaying: false,
+        startTime: 0,      // AudioContext time when playback started
+        offsetTime: 0,     // Track position in seconds when started
+        currentTime: 0,    // Current playhead in seconds
+        duration: 0,
+        cuePoint: 0,
+        baseBpm: 132,
+        playbackRate: 1.0,
+        pitchRange: 0.08,  // ±8%, ±16%, ±50%
+        keylock: true,
+        sync: false,
+        zoomScale: 1.0,
+        // Loop state
+        loopActive: false,
+        loopBeats: 4,
+        loopStart: 0,
+        loopEnd: 0,
+        // 8 Hotcues
+        hotcues: Array(8).fill(null),
+        // 4-Part Stem Simulation (Mute & Gain)
+        stems: {
+          drums: { mute: false, solo: false, level: 1.0 },
+          bass:  { mute: false, solo: false, level: 1.0 },
+          synth: { mute: false, solo: false, level: 1.0 },
+          vocal: { mute: false, solo: false, level: 1.0 }
+        },
+        // Mixer Channel State
+        mixer: {
+          gain: 0.85,
+          eqHigh: 0,   // dB (-24 to +12)
+          eqMid: 0,
+          eqLow: 0,
+          killHigh: false,
+          killMid: false,
+          killLow: false,
+          filter: 0,   // -1 (LPF) to +1 (HPF), 0 = neutral
+          fader: 0.85,
+          pfl: false,
+          fx1: false,
+          fx2: false
+        },
+        // Web Audio Nodes
+        nodes: {}
+      };
+    }
+
+    const decks = {
+      A: createDeckState('A', 'cyan'),
+      B: createDeckState('B', 'orange'),
+      C: createDeckState('C', 'cyan'),
+      D: createDeckState('D', 'orange')
+    };
+
+    // =========================================================================
+    // 2. TOAST & UI FEEDBACK HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const borderClass = type === 'error' ? 'border-tk-red text-tk-red' :
+                          type === 'success' ? 'border-tk-green text-tk-green' :
+                          'border-tk-cyan text-white';
+      el.className = `bg-tk-panel/95 backdrop-blur border ${borderClass} px-3 py-2 rounded shadow-xl text-xs font-semibold transition-all duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const ms = Math.floor((sec % 1) * 10);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${ms}`;
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO API ENGINE & PROCEDURAL SYNTH TRACK GENERATOR
+    // =========================================================================
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        // Master Bus
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.masterVol;
+
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.value = -1.5;
+        masterLimiter.knee.value = 3;
+        masterLimiter.ratio.value = 12;
+        masterLimiter.attack.value = 0.002;
+        masterLimiter.release.value = 0.1;
+
+        masterSplitter = audioCtx.createChannelSplitter(2);
+        masterAnalyserL = audioCtx.createAnalyser();
+        masterAnalyserR = audioCtx.createAnalyser();
+        masterAnalyserL.fftSize = 256;
+        masterAnalyserR.fftSize = 256;
+
+        recordDest = audioCtx.createMediaStreamDestination();
+
+        masterGain.connect(masterLimiter);
+        masterLimiter.connect(audioCtx.destination);
+        masterLimiter.connect(recordDest);
+        masterLimiter.connect(masterSplitter);
+        masterSplitter.connect(masterAnalyserL, 0);
+        masterSplitter.connect(masterAnalyserR, 1);
+
+        // Initialize FX Units 1 & 2
+        initFxUnitAudio(1);
+        initFxUnitAudio(2);
+
+        // Initialize Deck Audio Graphs
+        ['A', 'B', 'C', 'D'].forEach(id => initDeckAudioGraph(id));
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const statusText = document.getElementById('audio-status-text');
+      if (statusText) statusText.textContent = 'AUDIO ACTIVE';
+    }
+
+    // Build Impulse Response for Reverb
+    function createImpulseResponse(duration = 2.2, decay = 2.5) {
+      const rate = audioCtx.sampleRate;
+      const length = rate * duration;
+      const impulse = audioCtx.createBuffer(2, length, rate);
+      for (let c = 0; c < 2; c++) {
+        const channel = impulse.getChannelData(c);
+        for (let i = 0; i < length; i++) {
+          channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+        }
+      }
+      return impulse;
+    }
+
+    function initFxUnitAudio(num) {
+      const fx = fxUnits[num];
+      fx.inputNode = audioCtx.createGain();
+      fx.outputNode = audioCtx.createGain();
+      fx.dryGain = audioCtx.createGain();
+      fx.wetGain = audioCtx.createGain();
+
+      fx.dryGain.gain.value = 1.0;
+      fx.wetGain.gain.value = 0.0;
+
+      // Delay chain
+      fx.delayNode = audioCtx.createDelay(2.0);
+      fx.delayNode.delayTime.value = 0.34;
+      fx.feedbackGain = audioCtx.createGain();
+      fx.feedbackGain.gain.value = 0.45;
+
+      // Filter & Reverb
+      fx.filterNode = audioCtx.createBiquadFilter();
+      fx.filterNode.type = 'bandpass';
+      fx.filterNode.frequency.value = 1200;
+      fx.filterNode.Q.value = 2.5;
+
+      fx.convolverNode = audioCtx.createConvolver();
+      fx.convolverNode.buffer = createImpulseResponse(2.0, 2.5);
+
+      fx.gaterGain = audioCtx.createGain();
+      fx.gaterGain.gain.value = 1.0;
+
+      // Routing
+      fx.inputNode.connect(fx.dryGain);
+      fx.dryGain.connect(fx.outputNode);
+
+      // Wet Processing Chain
+      fx.inputNode.connect(fx.delayNode);
+      fx.delayNode.connect(fx.feedbackGain);
+      fx.feedbackGain.connect(fx.delayNode);
+
+      fx.delayNode.connect(fx.filterNode);
+      fx.filterNode.connect(fx.convolverNode);
+      fx.convolverNode.connect(fx.gaterGain);
+      fx.gaterGain.connect(fx.wetGain);
+      fx.wetGain.connect(fx.outputNode);
+
+      fx.outputNode.connect(masterGain);
+      updateFxAudioParams(num);
+    }
+
+    function updateFxAudioParams(num) {
+      if (!audioCtx) return;
+      const fx = fxUnits[num];
+      const dw = fx.dryWet;
+      fx.dryGain.gain.setTargetAtTime(1 - dw * 0.5, audioCtx.currentTime, 0.02);
+      fx.wetGain.gain.setTargetAtTime(dw * 1.1, audioCtx.currentTime, 0.02);
+
+      const beatSec = 60 / state.masterBpm;
+      if (fx.type === 'delay') {
+        fx.delayNode.delayTime.setTargetAtTime(beatSec * (0.25 + fx.param1 * 0.75), audioCtx.currentTime, 0.03);
+        fx.feedbackGain.gain.setTargetAtTime(fx.param2 * 0.82, audioCtx.currentTime, 0.03);
+        fx.filterNode.type = 'lowpass';
+        fx.filterNode.frequency.setTargetAtTime(400 + fx.param3 * 8000, audioCtx.currentTime, 0.03);
+      } else if (fx.type === 'reverb') {
+        fx.delayNode.delayTime.setTargetAtTime(0.03 + fx.param1 * 0.08, audioCtx.currentTime, 0.03);
+        fx.feedbackGain.gain.setTargetAtTime(fx.param2 * 0.5, audioCtx.currentTime, 0.03);
+        fx.filterNode.type = 'highpass';
+        fx.filterNode.frequency.setTargetAtTime(120 + fx.param3 * 1200, audioCtx.currentTime, 0.03);
+      } else if (fx.type === 'filter') {
+        fx.delayNode.delayTime.setTargetAtTime(0.005, audioCtx.currentTime, 0.02);
+        fx.feedbackGain.gain.setTargetAtTime(0.1, audioCtx.currentTime, 0.02);
+        fx.filterNode.type = 'bandpass';
+        fx.filterNode.frequency.setTargetAtTime(150 + Math.pow(fx.param1, 2) * 9500, audioCtx.currentTime, 0.02);
+        fx.filterNode.Q.setTargetAtTime(1 + fx.param2 * 14, audioCtx.currentTime, 0.02);
+      } else if (fx.type === 'flanger') {
+        fx.delayNode.delayTime.setTargetAtTime(0.002 + fx.param1 * 0.015, audioCtx.currentTime, 0.02);
+        fx.feedbackGain.gain.setTargetAtTime(0.3 + fx.param2 * 0.6, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    function initDeckAudioGraph(id) {
+      const deck = decks[id];
+      const n = deck.nodes;
+
+      // 4-Band Stem Split Filters (Simulated Stem Separation)
+      n.stemInput = audioCtx.createGain();
+
+      // 1. BASS STEM (Sub & Low < 180Hz)
+      n.bassFilter = audioCtx.createBiquadFilter();
+      n.bassFilter.type = 'lowpass';
+      n.bassFilter.frequency.value = 185;
+      n.bassFilter.Q.value = 0.9;
+      n.bassGain = audioCtx.createGain();
+
+      // 2. DRUMS STEM (Punchy Low-Mid + Crisp Transient Highs)
+      n.drumsLowBand = audioCtx.createBiquadFilter();
+      n.drumsLowBand.type = 'bandpass';
+      n.drumsLowBand.frequency.value = 110;
+      n.drumsLowBand.Q.value = 1.2;
+      n.drumsHighBand = audioCtx.createBiquadFilter();
+      n.drumsHighBand.type = 'highpass';
+      n.drumsHighBand.frequency.value = 5500;
+      n.drumsGain = audioCtx.createGain();
+
+      // 3. SYNTHS / OTHER STEM (250Hz - 2200Hz)
+      n.synthFilter = audioCtx.createBiquadFilter();
+      n.synthFilter.type = 'bandpass';
+      n.synthFilter.frequency.value = 850;
+      n.synthFilter.Q.value = 0.75;
+      n.synthGain = audioCtx.createGain();
+
+      // 4. VOCALS / LEAD STEM (1800Hz - 6500Hz)
+      n.vocalFilter = audioCtx.createBiquadFilter();
+      n.vocalFilter.type = 'bandpass';
+      n.vocalFilter.frequency.value = 3200;
+      n.vocalFilter.Q.value = 0.95;
+      n.vocalGain = audioCtx.createGain();
+
+      // Dry full-spectrum blend for transparent sound when all stems active
+      n.fullSpectrumGain = audioCtx.createGain();
+      n.fullSpectrumGain.gain.value = 0.65;
+
+      n.stemSum = audioCtx.createGain();
+
+      // Connect Stems
+      n.stemInput.connect(n.fullSpectrumGain);
+      n.fullSpectrumGain.connect(n.stemSum);
+
+      n.stemInput.connect(n.bassFilter);
+      n.bassFilter.connect(n.bassGain);
+      n.bassGain.connect(n.stemSum);
+
+      n.stemInput.connect(n.drumsLowBand);
+      n.stemInput.connect(n.drumsHighBand);
+      n.drumsLowBand.connect(n.drumsGain);
+      n.drumsHighBand.connect(n.drumsGain);
+      n.drumsGain.connect(n.stemSum);
+
+      n.stemInput.connect(n.synthFilter);
+      n.synthFilter.connect(n.synthGain);
+      n.synthGain.connect(n.stemSum);
+
+      n.stemInput.connect(n.vocalFilter);
+      n.vocalFilter.connect(n.vocalGain);
+      n.vocalGain.connect(n.stemSum);
+
+      // Channel Gain Trim
+      n.trimGain = audioCtx.createGain();
+      n.trimGain.gain.value = deck.mixer.gain;
+
+      // 3-Band Isolator EQ
+      n.eqLow = audioCtx.createBiquadFilter();
+      n.eqLow.type = 'lowshelf';
+      n.eqLow.frequency.value = 240;
+
+      n.eqMid = audioCtx.createBiquadFilter();
+      n.eqMid.type = 'peaking';
+      n.eqMid.frequency.value = 1100;
+      n.eqMid.Q.value = 0.9;
+
+      n.eqHigh = audioCtx.createBiquadFilter();
+      n.eqHigh.type = 'highshelf';
+      n.eqHigh.frequency.value = 3800;
+
+      // Dual-Mode Resonant Channel Filter (LPF / HPF)
+      n.channelFilter = audioCtx.createBiquadFilter();
+      n.channelFilter.type = 'allpass';
+      n.channelFilter.frequency.value = 1000;
+      n.channelFilter.Q.value = 2.8;
+
+      // Channel Volume Fader + Crossfader Gain
+      n.channelFader = audioCtx.createGain();
+      n.xfadeGain = audioCtx.createGain();
+
+      // FX Sends
+      n.fx1Send = audioCtx.createGain();
+      n.fx1Send.gain.value = 0;
+      n.fx2Send = audioCtx.createGain();
+      n.fx2Send.gain.value = 0;
+
+      // Channel Analyser for VU Meter
+      n.analyser = audioCtx.createAnalyser();
+      n.analyser.fftSize = 128;
+
+      // Connect Chain
+      n.stemSum.connect(n.trimGain);
+      n.trimGain.connect(n.eqLow);
+      n.eqLow.connect(n.eqMid);
+      n.eqMid.connect(n.eqHigh);
+      n.eqHigh.connect(n.channelFilter);
+      n.channelFilter.connect(n.channelFader);
+      n.channelFader.connect(n.analyser);
+      n.channelFader.connect(n.xfadeGain);
+      n.xfadeGain.connect(masterGain);
+
+      // FX Routing
+      n.channelFader.connect(n.fx1Send);
+      n.fx1Send.connect(fxUnits[1].inputNode);
+      n.channelFader.connect(n.fx2Send);
+      n.fx2Send.connect(fxUnits[2].inputNode);
+
+      applyDeckMixerParams(id);
+      applyStemParams(id);
+    }
+
+    // =========================================================================
+    // 4. PROCEDURAL ELECTRONIC MUSIC SYNTHESIS ENGINE (4 DEMO TRACKS)
+    // =========================================================================
+    function generateProceduralTrackBuffer(style, bpm, durationSec = 48) {
+      const sampleRate = 44100;
+      const length = sampleRate * durationSec;
+      const offlineCtx = new OfflineAudioContext(2, length, sampleRate);
+      const beatDur = 60 / bpm;
+      const stepDur = beatDur / 4; // 16th notes
+      const totalSteps = Math.floor(durationSec / stepDur);
+
+      // Master bus for track synthesis
+      const trackComp = offlineCtx.createDynamicsCompressor();
+      trackComp.threshold.value = -10;
+      trackComp.ratio.value = 4;
+      trackComp.connect(offlineCtx.destination);
+
+      // Pre-generate white noise buffer for hi-hats & snares
+      const noiseBuffer = offlineCtx.createBuffer(1, sampleRate * 1.0, sampleRate);
+      const noiseData = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1;
+
+      for (let step = 0; step < totalSteps; step++) {
+        const t = step * stepDur;
+        const bar = Math.floor(step / 16);
+        const stepInBar = step % 16;
+
+        // 1. KICK DRUM
+        let playKick = false;
+        if (style === 'techno' || style === 'house') {
+          playKick = (stepInBar % 4 === 0);
+        } else if (style === 'dnb') {
+          playKick = (stepInBar === 0 || stepInBar === 10);
+        } else if (style === 'electro') {
+          playKick = (stepInBar === 0 || stepInBar === 6 || stepInBar === 12);
+        }
+
+        if (playKick) {
+          const osc = offlineCtx.createOscillator();
+          const gain = offlineCtx.createGain();
+          osc.type = 'sine';
+          const startFreq = style === 'techno' ? 145 : style === 'dnb' ? 165 : 130;
+          osc.frequency.setValueAtTime(startFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(44, t + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(36, t + 0.28);
+
+          gain.gain.setValueAtTime(0.95, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+
+          osc.connect(gain);
+          gain.connect(trackComp);
+          osc.start(t);
+          osc.stop(t + 0.33);
+        }
+
+        // 2. SNARE / CLAP
+        let playSnare = false;
+        if (style === 'techno' || style === 'house') {
+          playSnare = (stepInBar === 4 || stepInBar === 12);
+        } else if (style === 'dnb' || style === 'electro') {
+          playSnare = (stepInBar === 4 || stepInBar === 12);
+        }
+
+        if (playSnare) {
+          const noise = offlineCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = offlineCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = style === 'dnb' ? 1800 : 1350;
+          filter.Q.value = 1.1;
+
+          const gain = offlineCtx.createGain();
+          gain.gain.setValueAtTime(0.55, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(trackComp);
+          noise.start(t);
+          noise.stop(t + 0.19);
+        }
+
+        // 3. HI-HATS (Off-beat & 16th grooves)
+        const playHat = (style === 'techno' && stepInBar % 4 === 2) ||
+                        (style === 'house' && stepInBar % 2 === 0) ||
+                        (style === 'dnb' && stepInBar % 2 === 0) ||
+                        (style === 'electro' && stepInBar % 2 === 1);
+        if (playHat) {
+          const noise = offlineCtx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const hp = offlineCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 7500;
+
+          const gain = offlineCtx.createGain();
+          const isOpen = (stepInBar % 4 === 2);
+          gain.gain.setValueAtTime(isOpen ? 0.28 : 0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + (isOpen ? 0.14 : 0.05));
+
+          noise.connect(hp);
+          hp.connect(gain);
+          gain.connect(trackComp);
+          noise.start(t);
+          noise.stop(t + 0.15);
+        }
+
+        // 4. ROLLING SUB & ACID BASSLINE
+        const bassNotesTechno = [55, 55, 65.41, 55, 55, 73.42, 65.41, 49];
+        const bassNotesHouse  = [65.41, 0, 65.41, 77.78, 0, 65.41, 98.0, 87.31];
+        const bassNotesDnb    = [43.65, 0, 0, 43.65, 51.91, 0, 49.0, 0];
+        const bassNotesElectro= [55, 55, 110, 55, 65.41, 55, 82.41, 73.42];
+
+        const seq = style === 'techno' ? bassNotesTechno :
+                    style === 'house' ? bassNotesHouse :
+                    style === 'dnb' ? bassNotesDnb : bassNotesElectro;
+        const freq = seq[stepInBar % seq.length];
+
+        if (freq > 0) {
+          const osc = offlineCtx.createOscillator();
+          const filter = offlineCtx.createBiquadFilter();
+          const gain = offlineCtx.createGain();
+
+          osc.type = (style === 'electro' || style === 'techno') ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+
+          filter.type = 'lowpass';
+          const modCutoff = 260 + Math.sin(bar * 0.8 + stepInBar * 0.3) * 180 + (style === 'electro' ? 420 : 120);
+          filter.frequency.setValueAtTime(Math.max(120, modCutoff), t);
+          filter.Q.value = style === 'electro' ? 6.5 : 2.5;
+
+          gain.gain.setValueAtTime(0.42, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.92);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(trackComp);
+          osc.start(t);
+          osc.stop(t + stepDur * 0.95);
+        }
+
+        // 5. HYPNOTIC DUB CHORD / SYNTH STAB / VOCAL FORMANT TEXTURE
+        if ((bar % 2 === 0 && stepInBar === 2) || (bar % 4 === 3 && stepInBar === 10)) {
+          const chordFreqs = style === 'house' ? [261.63, 311.13, 392.00, 466.16] :
+                             style === 'dnb'   ? [220.00, 261.63, 329.63, 415.30] :
+                                                 [220.00, 261.63, 329.63];
+          chordFreqs.forEach(cf => {
+            const osc = offlineCtx.createOscillator();
+            const bp = offlineCtx.createBiquadFilter();
+            const gain = offlineCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(cf, t);
+
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1400 + Math.sin(bar) * 600, t);
+            bp.Q.value = 3.0;
+
+            gain.gain.setValueAtTime(0.11, t);
+            gain.gain.exponentialRampToValueAtTime(0.0008, t + beatDur * 1.8);
+
+            osc.connect(bp);
+            bp.connect(gain);
+            gain.connect(trackComp);
+            osc.start(t);
+            osc.stop(t + beatDur * 1.85);
+          });
+        }
+      }
+
+      return offlineCtx.startRendering();
+    }
+
+    // Extract Waveform Peaks for High-Resolution Rendering
+    function extractWaveformPeaks(audioBuffer, numBins = 1200) {
+      const ch0 = audioBuffer.getChannelData(0);
+      const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
+      const blockSize = Math.floor(ch0.length / numBins);
+      const peaks = [];
+      for (let i = 0; i < numBins; i++) {
+        let max = 0;
+        const start = i * blockSize;
+        for (let j = 0; j < blockSize; j += 8) {
+          const val = Math.max(Math.abs(ch0[start + j] || 0), Math.abs(ch1[start + j] || 0));
+          if (val > max) max = val;
+        }
+        peaks.push(max);
+      }
+      return peaks;
+    }
+
+    // =========================================================================
+    // 5. DECK PLAYBACK, TRANSPORT, SYNC & LOOP ENGINE
+    // =========================================================================
+    async function loadTrackToDeck(deckId, trackId) {
+      ensureAudioContext();
+      const deck = decks[deckId];
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+
+      stopDeckPlayback(deckId);
+      deck.track = track;
+      deck.baseBpm = track.bpm;
+      deck.currentTime = 0;
+      deck.offsetTime = 0;
+      deck.cuePoint = 0;
+      deck.loopActive = false;
+      deck.hotcues = Array(8).fill(null);
+
+      // Update UI Header immediately
+      updateDeckDisplayInfo(deckId);
+
+      // Generate or retrieve cached AudioBuffer
+      if (!track.buffer) {
+        showToast(`Synthesizing "${track.title}"...`);
+        track.buffer = await generateProceduralTrackBuffer(track.style, track.bpm, 48);
+        track.peaks = extractWaveformPeaks(track.buffer, 1400);
+        track.duration = track.buffer.duration;
+      }
+
+      deck.buffer = track.buffer;
+      deck.peaks = track.peaks;
+      deck.duration = track.duration;
+
+      // Sync BPM if Sync is active
+      if (deck.sync) {
+        syncDeckToMaster(deckId);
+      } else {
+        deck.playbackRate = 1.0;
+        const slider = document.getElementById(`pitch-slider-${deckId}`);
+        if (slider) slider.value = 0;
+      }
+
+      updateDeckDisplayInfo(deckId);
+      renderHotcues(deckId);
+      drawOverviewWaveform(deckId);
+      showToast(`Loaded "${track.title}" onto Deck ${deckId}`, 'success');
+    }
+
+    function startDeckPlayback(deckId, fromOffset = null) {
+      ensureAudioContext();
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+
+      if (deck.isPlaying) {
+        stopDeckPlayback(deckId, false);
+      }
+
+      if (fromOffset !== null) {
+        deck.offsetTime = Math.max(0, Math.min(deck.duration - 0.05, fromOffset));
+        deck.currentTime = deck.offsetTime;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = deck.buffer;
+      src.loop = true; // Continuous seamless loop for DJ sets
+      src.playbackRate.value = deck.playbackRate;
+      src.connect(deck.nodes.stemInput);
+
+      deck.startTime = audioCtx.currentTime;
+      src.start(0, deck.offsetTime % deck.duration);
+      deck.sourceNode = src;
+      deck.isPlaying = true;
+
+      updateTransportButtons(deckId);
+    }
+
+    function stopDeckPlayback(deckId, resetPlayhead = false) {
+      const deck = decks[deckId];
+      if (deck.sourceNode) {
+        try { deck.sourceNode.stop(); } catch (e) {}
+        try { deck.sourceNode.disconnect(); } catch (e) {}
+        deck.sourceNode = null;
+      }
+      if (deck.isPlaying && audioCtx) {
+        const elapsed = (audioCtx.currentTime - deck.startTime) * deck.playbackRate;
+        deck.offsetTime = (deck.offsetTime + elapsed) % (deck.duration || 1);
+        deck.currentTime = deck.offsetTime;
+      }
+      deck.isPlaying = false;
+      if (resetPlayhead) {
+        deck.offsetTime = deck.cuePoint;
+        deck.currentTime = deck.cuePoint;
+      }
+      updateTransportButtons(deckId);
+    }
+
+    function togglePlayDeck(deckId) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      if (deck.isPlaying) {
+        stopDeckPlayback(deckId, false);
+      } else {
+        startDeckPlayback(deckId, deck.currentTime);
+      }
+    }
+
+    function triggerCueDeck(deckId) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      if (deck.isPlaying) {
+        stopDeckPlayback(deckId, true);
+      } else {
+        deck.cuePoint = deck.currentTime;
+        showToast(`Deck ${deckId} Cue Point set at ${formatTime(deck.cuePoint)}`);
+      }
+    }
+
+    function triggerCupDeck(deckId) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      startDeckPlayback(deckId, deck.cuePoint);
+    }
+
+    function toggleSyncDeck(deckId) {
+      const deck = decks[deckId];
+      deck.sync = !deck.sync;
+      if (deck.sync) {
+        syncDeckToMaster(deckId);
+      }
+      updateTransportButtons(deckId);
+    }
+
+    function syncDeckToMaster(deckId) {
+      const deck = decks[deckId];
+      const master = decks[state.masterDeck];
+      const targetBpm = master && master.track ? master.baseBpm * master.playbackRate : state.masterBpm;
+      const newRate = targetBpm / deck.baseBpm;
+      setDeckPlaybackRate(deckId, newRate);
+    }
+
+    function setDeckPlaybackRate(deckId, rate) {
+      const deck = decks[deckId];
+      deck.playbackRate = Math.max(0.5, Math.min(1.5, rate));
+      if (deck.sourceNode && audioCtx) {
+        // Snapshot current position before changing rate
+        const elapsed = (audioCtx.currentTime - deck.startTime) * deck.playbackRate;
+        deck.offsetTime = deck.currentTime;
+        deck.startTime = audioCtx.currentTime;
+        deck.sourceNode.playbackRate.setTargetAtTime(deck.playbackRate, audioCtx.currentTime, 0.01);
+      }
+      const pitchPct = (deck.playbackRate - 1) / deck.pitchRange;
+      const slider = document.getElementById(`pitch-slider-${deckId}`);
+      if (slider) slider.value = Math.max(-1, Math.min(1, pitchPct));
+
+      if (state.masterDeck === deckId) {
+        state.masterBpm = deck.baseBpm * deck.playbackRate;
+        document.getElementById('master-bpm-display').textContent = state.masterBpm.toFixed(2);
+      }
+      updateDeckDisplayInfo(deckId);
+    }
+
+    function onPitchSliderInput(deckId, val) {
+      const deck = decks[deckId];
+      const rate = 1 + parseFloat(val) * deck.pitchRange;
+      setDeckPlaybackRate(deckId, rate);
+    }
+
+    function cyclePitchRange(deckId) {
+      const deck = decks[deckId];
+      const ranges = [0.08, 0.16, 0.50];
+      const idx = ranges.indexOf(deck.pitchRange);
+      deck.pitchRange = ranges[(idx + 1) % ranges.length];
+      const btn = document.getElementById(`pitch-range-btn-${deckId}`);
+      if (btn) btn.textContent = `±${Math.round(deck.pitchRange * 100)}%`;
+      setDeckPlaybackRate(deckId, deck.playbackRate);
+    }
+
+    function nudgeDeck(deckId, deltaSeconds) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      const target = (deck.currentTime + deltaSeconds + deck.duration) % deck.duration;
+      if (deck.isPlaying) {
+        startDeckPlayback(deckId, target);
+      } else {
+        deck.currentTime = target;
+        deck.offsetTime = target;
+      }
+    }
+
+    function toggleKeylock(deckId) {
+      const deck = decks[deckId];
+      deck.keylock = !deck.keylock;
+      const btn = document.getElementById(`keylock-btn-${deckId}`);
+      if (btn) btn.classList.toggle('led-cyan-active', deck.keylock);
+    }
+
+    // =========================================================================
+    // 6. HOTCUES & AUTO-LOOP ENGINE
+    // =========================================================================
+    function handleHotcueClick(deckId, padIndex, event) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+
+      if (event && event.shiftKey) {
+        deck.hotcues[padIndex] = null;
+        renderHotcues(deckId);
+        return;
+      }
+
+      if (deck.hotcues[padIndex] === null) {
+        // Quantize to nearest beat if Snap is enabled
+        let pos = deck.currentTime;
+        if (state.snap) {
+          const beatSec = 60 / deck.baseBpm;
+          pos = Math.round(pos / beatSec) * beatSec;
+        }
+        deck.hotcues[padIndex] = pos;
+        renderHotcues(deckId);
+      } else {
+        const target = deck.hotcues[padIndex];
+        if (deck.isPlaying) {
+          startDeckPlayback(deckId, target);
+        } else {
+          deck.currentTime = target;
+          deck.offsetTime = target;
+        }
+      }
+    }
+
+    function clearHotcue(deckId, padIndex, e) {
+      e.stopPropagation();
+      decks[deckId].hotcues[padIndex] = null;
+      renderHotcues(deckId);
+    }
+
+    function setAutoLoop(deckId, beats) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      deck.loopBeats = beats;
+      const beatSec = 60 / deck.baseBpm;
+      let start = deck.currentTime;
+      if (state.snap) {
+        start = Math.floor(start / beatSec) * beatSec;
+      }
+      deck.loopStart = start;
+      deck.loopEnd = start + beats * beatSec;
+      deck.loopActive = true;
+      updateLoopUI(deckId);
+    }
+
+    function toggleActiveLoop(deckId) {
+      const deck = decks[deckId];
+      if (!deck.buffer) return;
+      if (!deck.loopActive && deck.loopEnd <= deck.loopStart) {
+        setAutoLoop(deckId, deck.loopBeats);
+      } else {
+        deck.loopActive = !deck.loopActive;
+        updateLoopUI(deckId);
+      }
+    }
+
+    function moveLoop(deckId, dir) {
+      const deck = decks[deckId];
+      if (!deck.loopActive) return;
+      const len = deck.loopEnd - deck.loopStart;
+      deck.loopStart = Math.max(0, deck.loopStart + dir * len);
+      deck.loopEnd = deck.loopStart + len;
+    }
+
+    // =========================================================================
+    // 7. 4-PART STEM ISOLATION ENGINE
+    // =========================================================================
+    function toggleStemMute(deckId, stemName) {
+      const deck = decks[deckId];
+      deck.stems[stemName].mute = !deck.stems[stemName].mute;
+      applyStemParams(deckId);
+      updateStemUI(deckId);
+    }
+
+    function setStemLevel(deckId, stemName, val) {
+      const deck = decks[deckId];
+      deck.stems[stemName].level = parseFloat(val);
+      applyStemParams(deckId);
+    }
+
+    function applyStemParams(deckId) {
+      if (!audioCtx) return;
+      const deck = decks[deckId];
+      const n = deck.nodes;
+      const s = deck.stems;
+
+      const dGain = s.drums.mute ? 0 : s.drums.level;
+      const bGain = s.bass.mute  ? 0 : s.bass.level;
+      const yGain = s.synth.mute ? 0 : s.synth.level;
+      const vGain = s.vocal.mute ? 0 : s.vocal.level;
+
+      // Reduce dry full-spectrum blend if any stem is muted so isolation is dramatic
+      const anyMuted = s.drums.mute || s.bass.mute || s.synth.mute || s.vocal.mute;
+      n.fullSpectrumGain.gain.setTargetAtTime(anyMuted ? 0.0 : 0.65, audioCtx.currentTime, 0.015);
+
+      const boost = anyMuted ? 1.45 : 0.75;
+      n.drumsGain.gain.setTargetAtTime(dGain * boost, audioCtx.currentTime, 0.015);
+      n.bassGain.gain.setTargetAtTime(bGain * boost, audioCtx.currentTime, 0.015);
+      n.synthGain.gain.setTargetAtTime(yGain * boost, audioCtx.currentTime, 0.015);
+      n.vocalGain.gain.setTargetAtTime(vGain * boost, audioCtx.currentTime, 0.015);
+    }
+
+    // =========================================================================
+    // 8. MIXER EQ, FILTER, FADER & CROSSFADER ENGINE
+    // =========================================================================
+    function applyDeckMixerParams(deckId) {
+      if (!audioCtx) return;
+      const deck = decks[deckId];
+      const m = deck.mixer;
+      const n = deck.nodes;
+      const now = audioCtx.currentTime;
+
+      n.trimGain.gain.setTargetAtTime(m.gain * 1.2, now, 0.015);
+      n.eqHigh.gain.setTargetAtTime(m.killHigh ? -42 : m.eqHigh, now, 0.015);
+      n.eqMid.gain.setTargetAtTime(m.killMid ? -42 : m.eqMid, now, 0.015);
+      n.eqLow.gain.setTargetAtTime(m.killLow ? -42 : m.eqLow, now, 0.015);
+
+      // Dual-Mode Filter (-1 = Lowpass, 0 = Bypass, +1 = Highpass)
+      if (Math.abs(m.filter) < 0.04) {
+        n.channelFilter.type = 'allpass';
+      } else if (m.filter < 0) {
+        n.channelFilter.type = 'lowpass';
+        const norm = 1 + m.filter; // 0 to 1
+        const freq = 90 + Math.pow(norm, 2.3) * 16000;
+        n.channelFilter.frequency.setTargetAtTime(freq, now, 0.015);
+        n.channelFilter.Q.setTargetAtTime(3.2, now, 0.015);
+      } else {
+        n.channelFilter.type = 'highpass';
+        const freq = 40 + Math.pow(m.filter, 2.3) * 8500;
+        n.channelFilter.frequency.setTargetAtTime(freq, now, 0.015);
+        n.channelFilter.Q.setTargetAtTime(3.2, now, 0.015);
+      }
+
+      n.channelFader.gain.setTargetAtTime(m.fader, now, 0.01);
+      n.fx1Send.gain.setTargetAtTime(m.fx1 ? 1.0 : 0.0, now, 0.015);
+      n.fx2Send.gain.setTargetAtTime(m.fx2 ? 1.0 : 0.0, now, 0.015);
+
+      updateCrossfaderGains();
+    }
+
+    function setCrossfader(val) {
+      state.crossfader = parseFloat(val);
+      updateCrossfaderGains();
+    }
+
+    function centerCrossfader() {
+      state.crossfader = 0;
+      document.getElementById('crossfader-slider').value = 0;
+      updateCrossfaderGains();
+    }
+
+    function toggleCrossfaderCurve() {
+      state.xfadeCurve = state.xfadeCurve === 'SMOOTH' ? 'CUT' : 'SMOOTH';
+      document.getElementById('xfade-curve-btn').textContent = state.xfadeCurve;
+      updateCrossfaderGains();
+    }
+
+    function updateCrossfaderGains() {
+      if (!audioCtx) return;
+      const x = state.crossfader; // -1 (Left) to +1 (Right)
+      let gainLeft = 1.0;
+      let gainRight = 1.0;
+
+      if (state.xfadeCurve === 'SMOOTH') {
+        // Equal-power curve
+        const norm = (x + 1) / 2; // 0 to 1
+        gainLeft = Math.cos(norm * Math.PI * 0.5);
+        gainRight = Math.sin(norm * Math.PI * 0.5);
+      } else {
+        // Sharp Scratch Cut curve
+        gainLeft = x > 0.85 ? Math.max(0, (1 - x) / 0.15) : 1.0;
+        gainRight = x < -0.85 ? Math.max(0, (1 + x) / 0.15) : 1.0;
+      }
+
+      const now = audioCtx.currentTime;
+      if (decks.A.nodes.xfadeGain) decks.A.nodes.xfadeGain.gain.setTargetAtTime(gainLeft, now, 0.01);
+      if (decks.C.nodes.xfadeGain) decks.C.nodes.xfadeGain.gain.setTargetAtTime(gainLeft, now, 0.01);
+      if (decks.B.nodes.xfadeGain) decks.B.nodes.xfadeGain.gain.setTargetAtTime(gainRight, now, 0.01);
+      if (decks.D.nodes.xfadeGain) decks.D.nodes.xfadeGain.gain.setTargetAtTime(gainRight, now, 0.01);
+    }
+
+    // =========================================================================
+    // 9. ROTARY KNOB COMPONENT BUILDER (DRAG + DOUBLE-CLICK RESET)
+    // =========================================================================
+    function createRotaryKnob({ size = 34, min = -1, max = 1, value = 0, defaultValue = 0, color = '#00A8E8', label = '', onChange }) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex flex-col items-center gap-0.5';
+
+      const knob = document.createElement('div');
+      knob.className = 'tk-knob';
+      knob.style.width = `${size}px`;
+      knob.style.height = `${size}px`;
+
+      const indicator = document.createElement('div');
+      indicator.className = 'tk-knob-indicator';
+      indicator.style.backgroundColor = color;
+      indicator.style.boxShadow = `0 0 4px ${color}`;
+      knob.appendChild(indicator);
+
+      let currentVal = value;
+      const updateVisual = (v) => {
+        const pct = (v - min) / (max - min);
+        const deg = -135 + pct * 270;
+        indicator.style.transform = `rotate(${deg}deg)`;
+      };
+      updateVisual(currentVal);
+
+      let startY = 0;
+      let startVal = 0;
+
+      const onMove = (clientY) => {
+        const delta = (startY - clientY) / 90;
+        const range = max - min;
+        currentVal = Math.max(min, Math.min(max, startVal + delta * range));
+        updateVisual(currentVal);
+        if (onChange) onChange(currentVal);
+      };
+
+      knob.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        startY = e.clientY;
+        startVal = currentVal;
+        const handleMouseMove = (ev) => onMove(ev.clientY);
+        const handleMouseUp = () => {
+          window.removeEventListener('mousemove', handleMouseMove);
+          window.removeEventListener('mouseup', handleMouseUp);
+        };
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+      });
+
+      knob.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY;
+        startVal = currentVal;
+      }, { passive: true });
+
+      knob.addEventListener('touchmove', (e) => {
+        onMove(e.touches[0].clientY);
+      }, { passive: true });
+
+      knob.addEventListener('dblclick', () => {
+        currentVal = defaultValue;
+        updateVisual(currentVal);
+        if (onChange) onChange(currentVal);
+      });
+
+      wrapper.appendChild(knob);
+      if (label) {
+        const lbl = document.createElement('span');
+        lbl.className = 'text-[9px] font-mono font-semibold text-slate-400 tracking-tight';
+        lbl.textContent = label;
+        wrapper.appendChild(lbl);
+      }
+      return wrapper;
+    }
+
+    // =========================================================================
+    // 10. UI BUILDERS (DECKS, MIXER CHANNELS, FX KNOBS, BROWSER)
+    // =========================================================================
+    function renderDeckHTML(id) {
+      const deck = decks[id];
+      const isCyan = deck.color === 'cyan';
+      const accentHex = isCyan ? '#00A8E8' : '#FF6B00';
+      const textAccent = isCyan ? 'text-tk-cyan' : 'text-tk-orange';
+      const borderAccent = isCyan ? 'border-tk-cyan/30' : 'border-tk-orange/30';
+      const hotcueColors = ['#FF2A55', '#FF6B00', '#FFD600', '#00E676', '#00A8E8', '#3D5AFE', '#D500F9', '#F50057'];
+
+      const container = document.createElement('div');
+      container.id = `deck-card-${id}`;
+      container.className = `tk-glass-panel border ${borderAccent} rounded-xl p-3 flex flex-col justify-between gap-2 relative`;
+
+      // Drag & Drop local file support directly on Deck
+      container.addEventListener('dragover', (e) => { e.preventDefault(); container.classList.add('ring-2', isCyan ? 'ring-tk-cyan' : 'ring-tk-orange'); });
+      container.addEventListener('dragleave', () => { container.classList.remove('ring-2', 'ring-tk-cyan', 'ring-tk-orange'); });
+      container.addEventListener('drop', (e) => {
+        e.preventDefault();
+        container.classList.remove('ring-2', 'ring-tk-cyan', 'ring-tk-orange');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          importAudioFileAndLoad(e.dataTransfer.files[0], id);
+        }
+      });
+
+      container.innerHTML = `
+        <!-- DECK HEADER -->
+        <div class="flex items-center justify-between gap-2 bg-tk-bg px-2.5 py-1.5 rounded border border-tk-border">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded flex items-center justify-center font-extrabold text-black text-xs shrink-0" style="background:${accentHex}">${id}</span>
+            <div class="min-w-0">
+              <div id="deck-title-${id}" class="font-bold text-white text-xs truncate">Empty Deck — Drop Audio or Load</div>
+              <div id="deck-artist-${id}" class="text-[10px] text-slate-400 truncate">Ready</div>
+            </div>
+          </div>
+          <div class="text-right font-mono shrink-0">
+            <div id="deck-bpm-${id}" class="text-sm font-bold text-white leading-none">132.00</div>
+            <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[10px]">
+              <span id="deck-pitch-${id}" class="text-slate-400">+0.0%</span>
+              <span id="deck-time-${id}" class="${textAccent} font-semibold">00:00.0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- JOG WHEEL + 4-PART STEMS + PITCH FADER -->
+        <div class="grid grid-cols-12 gap-2 items-center my-0.5">
+          <!-- Virtual Vinyl Jog Platter -->
+          <div class="col-span-4 flex flex-col items-center justify-center">
+            <div id="platter-${id}" onmousedown="nudgeDeck('${id}', 0.05)" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#2A2D34] via-[#121316] to-[#262930] border-2 border-tk-border shadow-inner flex items-center justify-center relative cursor-pointer group">
+              <div class="w-16 h-16 rounded-full border border-slate-700/70 flex items-center justify-center">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center font-extrabold text-black text-xs shadow" style="background:${accentHex}">${id}</div>
+              </div>
+              <!-- Platter Marker Line -->
+              <div class="absolute top-1 left-1/2 w-1 h-4 -ml-0.5 rounded-full" style="background:${accentHex}"></div>
+            </div>
+            <div class="flex gap-1 mt-1.5">
+              <button onclick="nudgeDeck('${id}', -0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[9px] font-mono text-slate-300 hover:text-white">&lt; BEND</button>
+              <button onclick="nudgeDeck('${id}', 0.04)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[9px] font-mono text-slate-300 hover:text-white">BEND &gt;</button>
+            </div>
+          </div>
+
+          <!-- TRAKTOR 4-PART STEM ISOLATOR -->
+          <div class="col-span-6 bg-tk-bg/90 border border-tk-border rounded-md p-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[9px] font-extrabold tracking-wider text-tk-green">STEMS ISOLATION</span>
+              <span class="text-[8px] font-mono text-slate-500">4-PART</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5" id="stems-grid-${id}">
+              ${['drums', 'bass', 'synth', 'vocal'].map(stem => `
+                <div class="flex flex-col items-center gap-1">
+                  <button id="stem-btn-${id}-${stem}" onclick="toggleStemMute('${id}', '${stem}')" class="w-full py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold uppercase text-white led-green-active transition">
+                    ${stem.slice(0, 4)}
+                  </button>
+                  <input type="range" min="0" max="1.2" step="0.05" value="1" oninput="setStemLevel('${id}', '${stem}', this.value)" class="w-full accent-tk-green h-1 bg-slate-800 rounded cursor-pointer" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- PITCH / TEMPO FADER -->
+          <div class="col-span-2 flex flex-col items-center justify-between bg-tk-bg/90 border border-tk-border rounded-md py-1.5 px-1 h-full">
+            <button id="pitch-range-btn-${id}" onclick="cyclePitchRange('${id}')" class="text-[8px] font-mono font-bold px-1 py-0.5 rounded bg-tk-surface text-slate-300 hover:text-white border border-tk-border">±8%</button>
+            <div class="h-20 flex items-center justify-center my-1">
+              <input type="range" id="pitch-slider-${id}" min="-1" max="1" step="0.005" value="0" oninput="onPitchSliderInput('${id}', this.value)" ondblclick="setDeckPlaybackRate('${id}', 1.0)" class="tk-fader-v h-16 w-6" style="writing-mode: vertical-lr; direction: rtl;" />
+            </div>
+            <button id="keylock-btn-${id}" onclick="toggleKeylock('${id}')" class="text-[8px] font-bold px-1 py-0.5 rounded bg-tk-surface border border-tk-border led-cyan-active">KEY</button>
+          </div>
+        </div>
+
+        <!-- AUTO-LOOP SECTION -->
+        <div class="bg-tk-bg border border-tk-border rounded-md p-1.5 flex items-center justify-between gap-1">
+          <button id="loop-active-btn-${id}" onclick="toggleActiveLoop('${id}')" class="px-2 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-extrabold text-slate-300 hover:border-tk-green">LOOP</button>
+          <div class="flex items-center gap-0.5 flex-1 justify-center">
+            ${[0.5, 1, 2, 4, 8, 16].map(b => `
+              <button onclick="setAutoLoop('${id}', ${b})" class="px-1.5 py-1 rounded bg-tk-surface hover:bg-slate-700 border border-tk-border font-mono text-[9px] font-bold text-slate-200">${b < 1 ? '1/2' : b}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-0.5">
+            <button onclick="moveLoop('${id}', -1)" class="px-1.5 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300 hover:text-white">&lt;</button>
+            <button onclick="moveLoop('${id}', 1)" class="px-1.5 py-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300 hover:text-white">&gt;</button>
+          </div>
+        </div>
+
+        <!-- 8 HOTCUE PADS -->
+        <div class="grid grid-cols-8 gap-1" id="hotcues-grid-${id}">
+          ${hotcueColors.map((col, idx) => `
+            <button id="hotcue-${id}-${idx}" onclick="handleHotcueClick('${id}', ${idx}, event)" class="h-7 rounded bg-tk-bg border border-tk-border font-mono font-bold text-[10px] text-slate-500 hover:border-white relative flex items-center justify-center transition">
+              <span>${idx + 1}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- TRANSPORT CONTROLS (SYNC, CUE, CUP, PLAY/PAUSE) -->
+        <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+          <button id="btn-sync-${id}" onclick="toggleSyncDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-slate-200 hover:border-white transition">SYNC</button>
+          <button id="btn-cue-${id}" onclick="triggerCueDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-tk-orange hover:border-tk-orange transition">CUE</button>
+          <button id="btn-cup-${id}" onclick="triggerCupDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-slate-200 hover:border-white transition">CUP</button>
+          <button id="btn-play-${id}" onclick="togglePlayDeck('${id}')" class="py-2 rounded bg-tk-surface border border-tk-border font-extrabold text-[11px] tracking-wider text-tk-green hover:border-tk-green transition flex items-center justify-center gap-1">
+            <span>▶/❚❚</span>
+          </button>
+        </div>
+      `;
+      return container;
+    }
+
+    function renderMixerChannel(id) {
+      const deck = decks[id];
+      const isCyan = deck.color === 'cyan';
+      const accent = isCyan ? '#00A8E8' : '#FF6B00';
+      const container = document.getElementById(`mixer-ch-${id}`);
+      container.innerHTML = '';
+
+      // Header + FX Assign Buttons
+      const topBar = document.createElement('div');
+      topBar.className = 'w-full flex items-center justify-between mb-1';
+      topBar.innerHTML = `
+        <span class="font-extrabold text-[10px] ${isCyan ? 'text-tk-cyan' : 'text-tk-orange'}">CH ${id}</span>
+        <div class="flex gap-1">
+          <button id="fx-assign-${id}-1" onclick="toggleChannelFx('${id}', 1)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX1</button>
+          <button id="fx-assign-${id}-2" onclick="toggleChannelFx('${id}', 2)" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX2</button>
+        </div>
+      `;
+      container.appendChild(topBar);
+
+      // Gain Knob
+      container.appendChild(createRotaryKnob({
+        size: 28, min: 0, max: 1.5, value: deck.mixer.gain, defaultValue: 0.85, color: '#E2E8F0', label: 'GAIN',
+        onChange: (v) => { deck.mixer.gain = v; applyDeckMixerParams(id); }
+      }));
+
+      // 3-Band Isolator EQ + Kill Switches
+      const eqBands = [
+        { key: 'eqHigh', kill: 'killHigh', label: 'HI' },
+        { key: 'eqMid',  kill: 'killMid',  label: 'MID' },
+        { key: 'eqLow',  kill: 'killLow',  label: 'LOW' }
+      ];
+
+      eqBands.forEach(band => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5 my-0.5';
+        const knob = createRotaryKnob({
+          size: 30, min: -24, max: 12, value: 0, defaultValue: 0, color: accent, label: band.label,
+          onChange: (v) => { deck.mixer[band.key] = v; applyDeckMixerParams(id); }
+        });
+        const killBtn = document.createElement('button');
+        killBtn.className = 'w-4 h-4 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400 hover:text-tk-red';
+        killBtn.textContent = 'K';
+        killBtn.title = `Kill ${band.label}`;
+        killBtn.onclick = () => {
+          deck.mixer[band.kill] = !deck.mixer[band.kill];
+          killBtn.classList.toggle('led-red-active', deck.mixer[band.kill]);
+          applyDeckMixerParams(id);
+        };
+        row.appendChild(knob);
+        row.appendChild(killBtn);
+        container.appendChild(row);
+      });
+
+      // Dual-Mode Resonant Filter Knob (LPF / HPF)
+      const filterWrap = document.createElement('div');
+      filterWrap.className = 'my-1 pt-1 border-t border-tk-border/60 w-full flex flex-col items-center';
+      filterWrap.appendChild(createRotaryKnob({
+        size: 34, min: -1, max: 1, value: 0, defaultValue: 0, color: '#00E676', label: 'FILTER',
+        onChange: (v) => { deck.mixer.filter = v; applyDeckMixerParams(id); }
+      }));
+      container.appendChild(filterWrap);
+
+      // PFL Headphone Cue Button
+      const pflBtn = document.createElement('button');
+      pflBtn.className = 'w-full py-0.5 my-1 rounded bg-tk-surface border border-tk-border text-[9px] font-bold text-slate-300';
+      pflBtn.textContent = '🎧 CUE';
+      pflBtn.onclick = () => {
+        deck.mixer.pfl = !deck.mixer.pfl;
+        pflBtn.classList.toggle('led-cyan-active', deck.mixer.pfl);
+      };
+      container.appendChild(pflBtn);
+
+      // Volume Fader + Live Channel VU Meter
+      const faderRow = document.createElement('div');
+      faderRow.className = 'flex items-center justify-center gap-2 w-full mt-1';
+      faderRow.innerHTML = `
+        <div class="h-24 flex items-center">
+          <input type="range" min="0" max="1" step="0.01" value="${deck.mixer.fader}" oninput="decks['${id}'].mixer.fader = parseFloat(this.value); applyDeckMixerParams('${id}')" class="tk-fader-v h-24 w-7" style="writing-mode: vertical-lr; direction: rtl;" />
+        </div>
+        <div class="w-2.5 h-24 bg-black border border-tk-border rounded-sm overflow-hidden flex flex-col justify-end" id="vu-ch-${id}"></div>
+      `;
+      container.appendChild(faderRow);
+    }
+
+    function renderMiniMixerCD(id) {
+      const deck = decks[id];
+      const isCyan = deck.color === 'cyan';
+      const el = document.getElementById(`mixer-ch-${id}`);
+      el.innerHTML = `
+        <span class="font-extrabold text-[10px] ${isCyan ? 'text-tk-cyan' : 'text-tk-orange'}">CH ${id}</span>
+        <input type="range" min="0" max="1" step="0.01" value="${deck.mixer.fader}" oninput="decks['${id}'].mixer.fader = parseFloat(this.value); applyDeckMixerParams('${id}')" class="w-20 accent-tk-cyan h-1.5 bg-slate-800 rounded cursor-pointer" />
+        <button onclick="toggleChannelFx('${id}', 1)" id="fx-assign-${id}-1" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-[8px] font-bold text-slate-400">FX1</button>
+      `;
+    }
+
+    function toggleChannelFx(deckId, fxNum) {
+      const deck = decks[deckId];
+      const key = fxNum === 1 ? 'fx1' : 'fx2';
+      deck.mixer[key] = !deck.mixer[key];
+      const btn = document.getElementById(`fx-assign-${deckId}-${fxNum}`);
+      if (btn) btn.classList.toggle(fxNum === 1 ? 'led-cyan-active' : 'led-orange-active', deck.mixer[key]);
+      applyDeckMixerParams(deckId);
+    }
+
+    function renderFxUnitKnobs(num) {
+      const fx = fxUnits[num];
+      const container = document.getElementById(`fx${num}-knobs-container`);
+      container.innerHTML = '';
+      const color = num === 1 ? '#00A8E8' : '#FF6B00';
+
+      const specs = [
+        { key: 'dryWet', label: 'D/W', def: 0 },
+        { key: 'param1', label: fx.type === 'delay' ? 'TIME' : fx.type === 'filter' ? 'FREQ' : 'SIZE', def: 0.5 },
+        { key: 'param2', label: fx.type === 'delay' ? 'FDBK' : fx.type === 'filter' ? 'RES' : 'DECAY', def: 0.45 },
+        { key: 'param3', label: 'TONE', def: 0.5 }
+      ];
+
+      specs.forEach(s => {
+        container.appendChild(createRotaryKnob({
+          size: 28, min: 0, max: 1, value: fx[s.key], defaultValue: s.def, color, label: s.label,
+          onChange: (v) => {
+            ensureAudioContext();
+            fx[s.key] = v;
+            updateFxAudioParams(num);
+          }
+        }));
+      });
+    }
+
+    function toggleFxMode(num) {
+      const fx = fxUnits[num];
+      fx.mode = fx.mode === 'SINGLE' ? 'GROUP' : 'SINGLE';
+      document.getElementById(`fx${num}-mode-btn`).textContent = fx.mode;
+    }
+
+    function changeFxType(num, val) {
+      fxUnits[num].type = val;
+      renderFxUnitKnobs(num);
+      updateFxAudioParams(num);
+    }
+
+    // =========================================================================
+    // 11. UI STATE UPDATERS & WAVEFORM RENDERING
+    // =========================================================================
+    function updateDeckDisplayInfo(id) {
+      const deck = decks[id];
+      const effBpm = (deck.baseBpm * deck.playbackRate).toFixed(2);
+      const pitchPct = ((deck.playbackRate - 1) * 100).toFixed(1);
+      const sign = pitchPct >= 0 ? '+' : '';
+
+      const titleEl = document.getElementById(`deck-title-${id}`);
+      const artistEl = document.getElementById(`deck-artist-${id}`);
+      const bpmEl = document.getElementById(`deck-bpm-${id}`);
+      const pitchEl = document.getElementById(`deck-pitch-${id}`);
+
+      if (deck.track) {
+        if (titleEl) titleEl.textContent = deck.track.title;
+        if (artistEl) artistEl.textContent = `${deck.track.artist} • ${deck.track.key}`;
+      }
+      if (bpmEl) bpmEl.textContent = effBpm;
+      if (pitchEl) pitchEl.textContent = `${sign}${pitchPct}%`;
+
+      if (id === 'A' || id === 'B') {
+        const wfTitle = document.getElementById(`wf-title-${id}`);
+        const wfKey = document.getElementById(`wf-key-${id}`);
+        const wfBpm = document.getElementById(`wf-bpm-${id}`);
+        if (wfTitle && deck.track) wfTitle.textContent = deck.track.title;
+        if (wfKey && deck.track) wfKey.textContent = deck.track.key;
+        if (wfBpm) wfBpm.textContent = `${effBpm} BPM`;
+      }
+    }
+
+    function updateTransportButtons(id) {
+      const deck = decks[id];
+      const playBtn = document.getElementById(`btn-play-${id}`);
+      const syncBtn = document.getElementById(`btn-sync-${id}`);
+      const platter = document.getElementById(`platter-${id}`);
+
+      if (playBtn) playBtn.classList.toggle('led-green-active', deck.isPlaying);
+      if (syncBtn) syncBtn.classList.toggle(deck.color === 'cyan' ? 'led-cyan-active' : 'led-orange-active', deck.sync);
+      if (platter) {
+        if (deck.isPlaying) platter.classList.add('platter-spinning');
+        else platter.classList.remove('platter-spinning');
+      }
+    }
+
+    function renderHotcues(id) {
+      const deck = decks[id];
+      const hotcueColors = ['#FF2A55', '#FF6B00', '#FFD600', '#00E676', '#00A8E8', '#3D5AFE', '#D500F9', '#F50057'];
+      deck.hotcues.forEach((pos, idx) => {
+        const btn = document.getElementById(`hotcue-${id}-${idx}`);
+        if (!btn) return;
+        if (pos !== null) {
+          btn.style.backgroundColor = hotcueColors[idx];
+          btn.style.color = '#000';
+          btn.style.boxShadow = `0 0 8px ${hotcueColors[idx]}88`;
+        } else {
+          btn.style.backgroundColor = '';
+          btn.style.color = '';
+          btn.style.boxShadow = '';
+        }
+      });
+    }
+
+    function updateLoopUI(id) {
+      const deck = decks[id];
+      const btn = document.getElementById(`loop-active-btn-${id}`);
+      if (btn) btn.classList.toggle('led-green-active', deck.loopActive);
+    }
+
+    function updateStemUI(id) {
+      const deck = decks[id];
+      ['drums', 'bass', 'synth', 'vocal'].forEach(stem => {
+        const btn = document.getElementById(`stem-btn-${id}-${stem}`);
+        if (btn) btn.classList.toggle('led-green-active', !deck.stems[stem].mute);
+      });
+    }
+
+    function zoomWaveform(id, factor) {
+      decks[id].zoomScale = Math.max(0.4, Math.min(4.0, decks[id].zoomScale * factor));
+    }
+
+    // Draw Full-Track Overview Stripe Waveform
+    function drawOverviewWaveform(id) {
+      const canvas = document.getElementById(`overview-canvas-${id}`);
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 400;
+      canvas.height = rect.height || 24;
+      const ctx = canvas.getContext('2d');
+      const deck = decks[id];
+
+      ctx.fillStyle = '#090A0C';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!deck.peaks || deck.peaks.length === 0) return;
+      const accent = deck.color === 'cyan' ? '#00A8E8' : '#FF6B00';
+      const step = deck.peaks.length / canvas.width;
+
+      for (let x = 0; x < canvas.width; x++) {
+        const idx = Math.floor(x * step);
+        const amp = deck.peaks[idx] || 0;
+        const barH = Math.max(2, amp * canvas.height * 0.9);
+        ctx.fillStyle = amp > 0.75 ? '#FFFFFF' : accent;
+        ctx.fillRect(x, canvas.height - barH, 1, barH);
+      }
+    }
+
+    // Draw High-Resolution Scrolling Beatgrid Waveform
+    function drawZoomedWaveform(id) {
+      const canvas = document.getElementById(`zoom-canvas-${id}`);
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width) || 450;
+        canvas.height = Math.floor(rect.height) || 80;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const midY = h / 2;
+      const deck = decks[id];
+
+      ctx.fillStyle = '#090A0C';
+      ctx.fillRect(0, 0, w, h);
+
+      // Center reference line
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.moveTo(0, midY);
+      ctx.lineTo(w, midY);
+      ctx.stroke();
+
+      if (!deck.buffer || !deck.peaks.length) return;
+
+      const visibleSeconds = 6.0 / deck.zoomScale;
+      const secPerPixel = visibleSeconds / w;
+      const startTime = deck.currentTime - visibleSeconds / 2;
+
+      // Draw Active Loop Region
+      if (deck.loopActive && deck.loopEnd > deck.loopStart) {
+        const lx1 = (deck.loopStart - startTime) / secPerPixel;
+        const lx2 = (deck.loopEnd - startTime) / secPerPixel;
+        ctx.fillStyle = 'rgba(0, 230, 118, 0.18)';
+        ctx.fillRect(lx1, 0, lx2 - lx1, h);
+        ctx.strokeStyle = '#00E676';
+        ctx.strokeRect(lx1, 0, lx2 - lx1, h);
+      }
+
+      // Draw Beatgrid Lines
+      const beatSec = 60 / deck.baseBpm;
+      const firstBeatIndex = Math.floor(startTime / beatSec);
+      const lastBeatIndex = Math.ceil((startTime + visibleSeconds) / beatSec);
+
+      for (let b = firstBeatIndex; b <= lastBeatIndex; b++) {
+        if (b < 0) continue;
+        const beatTime = b * beatSec;
+        const bx = (beatTime - startTime) / secPerPixel;
+        const isDownbeat = (b % 4 === 0);
+        ctx.strokeStyle = isDownbeat ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = isDownbeat ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(bx, 0);
+        ctx.lineTo(bx, h);
+        ctx.stroke();
+      }
+
+      // Draw Multi-Color Spectrum Waveform
+      const totalBins = deck.peaks.length;
+      const baseColor = deck.color === 'cyan' ? '#00A8E8' : '#FF6B00';
+      const midGlow = deck.color === 'cyan' ? '#38BDF8' : '#FB923C';
+
+      for (let x = 0; x < w; x += 2) {
+        const t = startTime + x * secPerPixel;
+        if (t < 0 || t > deck.duration) continue;
+        const bin = Math.floor((t / deck.duration) * totalBins);
+        const amp = deck.peaks[bin] || 0;
+        const barH = Math.max(2, amp * (h * 0.45));
+
+        // Modern gradient-like energy coloring (Transients = White, Mids = Neon Accent, Sub = Deep Tone)
+        ctx.fillStyle = amp > 0.82 ? '#FFFFFF' : amp > 0.58 ? midGlow : amp > 0.35 ? baseColor : (deck.color === 'cyan' ? '#0369A1' : '#9A3412');
+        ctx.fillRect(x, midY - barH, 1.5, barH * 2);
+      }
+
+      // Draw Hotcue Flags
+      const hotcueColors = ['#FF2A55', '#FF6B00', '#FFD600', '#00E676', '#00A8E8', '#3D5AFE', '#D500F9', '#F50057'];
+      deck.hotcues.forEach((cuePos, idx) => {
+        if (cuePos === null) return;
+        const cx = (cuePos - startTime) / secPerPixel;
+        if (cx >= -10 && cx <= w + 10) {
+          ctx.strokeStyle = hotcueColors[idx];
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, 0);
+          ctx.lineTo(cx, h);
+          ctx.stroke();
+
+          ctx.fillStyle = hotcueColors[idx];
+          ctx.fillRect(cx, 2, 12, 12);
+          ctx.fillStyle = '#000';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillText(String(idx + 1), cx + 3, 11);
+        }
+      });
+    }
+
+    // Setup Interactive Waveform Scrubbing, Touch Sliding, Inertia & Overview Dragging
+    function bindWaveformInteractions(id) {
+      const zoomBox = document.getElementById(`zoom-container-${id}`);
+      const overBox = document.getElementById(`overview-container-${id}`);
+      const scrubBadge = document.getElementById(`scrub-badge-${id}`);
+
+      if (zoomBox) {
+        let isDragging = false;
+        let lastX = 0;
+        let wasPlayingBeforeGrab = false;
+        let lastMoveTime = 0;
+        let velocitySecPerMs = 0;
+
+        const beginGrab = (clientX) => {
+          const deck = decks[id];
+          if (!deck.buffer) return;
+          isDragging = true;
+          lastX = clientX;
+          lastMoveTime = performance.now();
+          velocitySecPerMs = 0;
+          wasPlayingBeforeGrab = deck.isPlaying;
+          if (deck.isPlaying) {
+            stopDeckPlayback(id, false);
+          }
+          if (scrubBadge) scrubBadge.classList.remove('hidden');
+        };
+
+        const moveGrab = (clientX) => {
+          if (!isDragging) return;
+          const now = performance.now();
+          const dt = Math.max(1, now - lastMoveTime);
+          const dx = clientX - lastX;
+          lastX = clientX;
+          lastMoveTime = now;
+
+          const deck = decks[id];
+          const visibleSec = 6.0 / deck.zoomScale;
+          const secDelta = -(dx / zoomBox.clientWidth) * visibleSec;
+          velocitySecPerMs = secDelta / dt;
+
+          deck.currentTime = (deck.currentTime + secDelta + deck.duration) % deck.duration;
+          deck.offsetTime = deck.currentTime;
+        };
+
+        const endGrab = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (scrubBadge) scrubBadge.classList.add('hidden');
+          const deck = decks[id];
+          if (wasPlayingBeforeGrab && deck.buffer) {
+            startDeckPlayback(id, deck.currentTime);
+          }
+        };
+
+        // Mouse Events
+        zoomBox.addEventListener('mousedown', (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          e.preventDefault();
+          beginGrab(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => moveGrab(e.clientX));
+        window.addEventListener('mouseup', endGrab);
+
+        // Touch Events (Mobile / Tablet Swipe Scrubbing)
+        zoomBox.addEventListener('touchstart', (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          beginGrab(e.touches[0].clientX);
+        }, { passive: true });
+        zoomBox.addEventListener('touchmove', (e) => {
+          if (isDragging) {
+            e.preventDefault();
+            moveGrab(e.touches[0].clientX);
+          }
+        }, { passive: false });
+        zoomBox.addEventListener('touchend', endGrab);
+
+        // Scroll Wheel Zoom & Shift+Scroll Horizontal Scrubbing
+        zoomBox.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            const visibleSec = 6.0 / decks[id].zoomScale;
+            nudgeDeck(id, (delta / 300) * visibleSec);
+          } else {
+            zoomWaveform(id, e.deltaY < 0 ? 1.18 : 0.85);
+          }
+        }, { passive: false });
+      }
+
+      if (overBox) {
+        let isScrubbingOverview = false;
+        const seekOverview = (clientX) => {
+          const deck = decks[id];
+          if (!deck.buffer) return;
+          const rect = overBox.getBoundingClientRect();
+          const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const target = pct * deck.duration;
+          if (deck.isPlaying) startDeckPlayback(id, target);
+          else {
+            deck.currentTime = target;
+            deck.offsetTime = target;
+          }
+        };
+
+        overBox.addEventListener('mousedown', (e) => {
+          isScrubbingOverview = true;
+          seekOverview(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (isScrubbingOverview) seekOverview(e.clientX);
+        });
+        window.addEventListener('mouseup', () => { isScrubbingOverview = false; });
+
+        overBox.addEventListener('touchstart', (e) => {
+          isScrubbingOverview = true;
+          seekOverview(e.touches[0].clientX);
+        }, { passive: true });
+        overBox.addEventListener('touchmove', (e) => {
+          if (isScrubbingOverview) {
+            e.preventDefault();
+            seekOverview(e.touches[0].clientX);
+          }
+        }, { passive: false });
+        overBox.addEventListener('touchend', () => { isScrubbingOverview = false; });
+      }
+    }
+
+    // =========================================================================
+    // 12. REAL-TIME ANIMATION LOOP (PLAYHEADS, VU METERS, PHASE SYNC)
+    // =========================================================================
+    function getAnalyserLevel(analyser) {
+      if (!analyser) return 0;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      return Math.min(1, Math.sqrt(sum / data.length) * 3.2);
+    }
+
+    function renderVuBar(elId, level) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const pct = Math.round(level * 100);
+      const color = pct > 88 ? '#FF2A55' : pct > 68 ? '#FFD600' : '#00E676';
+      el.innerHTML = `<div style="height:${pct}%; background:${color}; width:100%; transition: height 40ms linear;"></div>`;
+    }
+
+    function animationLoop() {
+      // 1. Update Playheads & Loop Boundaries
+      ['A', 'B', 'C', 'D'].forEach(id => {
+        const deck = decks[id];
+        if (deck.isPlaying && audioCtx && deck.duration > 0) {
+          const elapsed = (audioCtx.currentTime - deck.startTime) * deck.playbackRate;
+          deck.currentTime = (deck.offsetTime + elapsed) % deck.duration;
+
+          // Active Auto-Loop Wrap
+          if (deck.loopActive && deck.loopEnd > deck.loopStart && deck.currentTime >= deck.loopEnd) {
+            startDeckPlayback(id, deck.loopStart);
+          }
+        }
+
+        // Update Time Readouts
+        const timeEl = document.getElementById(`deck-time-${id}`);
+        if (timeEl) timeEl.textContent = formatTime(deck.currentTime);
+
+        if (id === 'A' || id === 'B') {
+          const remEl = document.getElementById(`wf-rem-${id}`);
+          if (remEl) remEl.textContent = `-${formatTime(Math.max(0, deck.duration - deck.currentTime))}`;
+
+          const phEl = document.getElementById(`overview-playhead-${id}`);
+          const vpEl = document.getElementById(`overview-viewport-${id}`);
+          if (phEl && deck.duration > 0) {
+            const pct = (deck.currentTime / deck.duration) * 100;
+            phEl.style.left = `${pct}%`;
+            if (vpEl) {
+              const visibleSec = 6.0 / deck.zoomScale;
+              const vpWidthPct = Math.min(100, (visibleSec / deck.duration) * 100);
+              vpEl.style.width = `${vpWidthPct}%`;
+              vpEl.style.left = `${Math.max(0, Math.min(100 - vpWidthPct, pct - vpWidthPct / 2))}%`;
+            }
+          }
+          drawZoomedWaveform(id);
+        }
+      });
+
+      // 2. Update VU Meters & Limiter
+      if (audioCtx) {
+        renderVuBar('vu-ch-A', getAnalyserLevel(decks.A.nodes.analyser));
+        renderVuBar('vu-ch-B', getAnalyserLevel(decks.B.nodes.analyser));
+        const lvlL = getAnalyserLevel(masterAnalyserL);
+        const lvlR = getAnalyserLevel(masterAnalyserR);
+        renderVuBar('vu-master-l', lvlL);
+        renderVuBar('vu-master-r', lvlR);
+
+        const limLed = document.getElementById('limiter-led');
+        if (limLed) {
+          limLed.className = (lvlL > 0.92 || lvlR > 0.92)
+            ? 'w-2 h-2 rounded-full bg-tk-red shadow-[0_0_6px_#FF2A55]'
+            : 'w-2 h-2 rounded-full bg-slate-700';
+        }
+      }
+
+      // 3. Update Phase Sync Meter (Deck A vs Deck B) & Master Beat LEDs
+      const beatDurA = 60 / (decks.A.baseBpm * decks.A.playbackRate);
+      const beatDurB = 60 / (decks.B.baseBpm * decks.B.playbackRate);
+      const phaseA = (decks.A.currentTime % beatDurA) / beatDurA;
+      const phaseB = (decks.B.currentTime % beatDurB) / beatDurB;
+      let diff = phaseB - phaseA;
+      if (diff > 0.5) diff -= 1;
+      if (diff < -0.5) diff += 1;
+
+      const phaseBar = document.getElementById('phase-meter-bar');
+      if (phaseBar) {
+        const offsetPct = 50 + diff * 80;
+        phaseBar.style.left = `calc(${Math.max(5, Math.min(95, offsetPct))}% - 6px)`;
+        phaseBar.style.backgroundColor = Math.abs(diff) < 0.06 ? '#00E676' : '#FF6B00';
+      }
+
+      // Master 4-Beat LEDs
+      const masterDeck = decks[state.masterDeck];
+      const mBeatDur = 60 / (masterDeck.baseBpm * masterDeck.playbackRate);
+      const beatNum = Math.floor((masterDeck.currentTime / mBeatDur) % 4);
+      const leds = document.getElementById('master-beat-leds')?.children;
+      if (leds) {
+        for (let i = 0; i < 4; i++) {
+          leds[i].className = i === beatNum
+            ? (i === 0 ? 'w-2.5 h-2.5 rounded-sm bg-tk-orange shadow-[0_0_6px_#FF6B00]' : 'w-2.5 h-2.5 rounded-sm bg-tk-cyan shadow-[0_0_6px_#00A8E8]')
+            : 'w-2.5 h-2.5 rounded-sm bg-slate-800 border border-tk-border';
+        }
+      }
+
+      // 4. Update Recording Timer
+      if (isRecording) {
+        const sec = Math.floor((Date.now() - recordStartTime) / 1000);
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        document.getElementById('rec-timer').textContent = `${m}:${s}`;
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // =========================================================================
+    // 13. TRACK CRATE BROWSER & LOCAL AUDIO IMPORT
+    // =========================================================================
+    const DEMO_TRACKS = [
+      { id: 1, title: 'Berlin Warehouse Techno', artist: 'Klangwerk // Hard Techno', bpm: 132, key: '8A', duration: 48, style: 'techno' },
+      { id: 2, title: 'Minimal Microhouse', artist: 'Perlon Dub // Minimal', bpm: 126, key: '11A', duration: 48, style: 'house' },
+      { id: 3, title: 'Deep Liquid DnB', artist: 'SubFocus Lab // Drum & Bass', bpm: 174, key: '5A', duration: 48, style: 'dnb' },
+      { id: 4, title: 'Acid Electro Breakbeat', artist: '303 Voltage // Electro', bpm: 135, key: '9A', duration: 48, style: 'electro' }
+    ];
+
+    function renderTrackBrowser() {
+      const search = document.getElementById('track-search').value.toLowerCase();
+      const sort = document.getElementById('track-sort').value;
+      const tbody = document.getElementById('track-list-body');
+
+      let list = state.tracks.filter(t =>
+        t.title.toLowerCase().includes(search) ||
+        t.artist.toLowerCase().includes(search) ||
+        String(t.bpm).includes(search) ||
+        t.key.toLowerCase().includes(search)
+      );
+
+      if (sort === 'bpm') list.sort((a, b) => a.bpm - b.bpm);
+      else if (sort === 'key') list.sort((a, b) => a.key.localeCompare(b.key));
+      else if (sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title));
+
+      tbody.innerHTML = list.map((t, idx) => `
+        <tr class="hover:bg-tk-surface/70 transition">
+          <td class="py-1.5 px-2.5 font-mono text-slate-500">${idx + 1}</td>
+          <td class="py-1.5 px-2.5 font-bold text-white">${t.title}</td>
+          <td class="py-1.5 px-2.5 text-slate-400">${t.artist}</td>
+          <td class="py-1.5 px-2.5 font-mono font-bold text-tk-green">${t.bpm.toFixed(1)}</td>
+          <td class="py-1.5 px-2.5 font-mono font-bold text-tk-cyan">${t.key}</td>
+          <td class="py-1.5 px-2.5 font-mono text-slate-400">${formatTime(t.duration)}</td>
+          <td class="py-1.5 px-2.5 text-right space-x-1">
+            <button onclick="loadTrackToDeck('A', ${t.id})" class="px-2 py-0.5 rounded bg-tk-cyan/20 border border-tk-cyan/50 text-tk-cyan hover:bg-tk-cyan hover:text-black font-bold text-[10px] transition">LOAD A</button>
+            <button onclick="loadTrackToDeck('B', ${t.id})" class="px-2 py-0.5 rounded bg-tk-orange/20 border border-tk-orange/50 text-tk-orange hover:bg-tk-orange hover:text-black font-bold text-[10px] transition">LOAD B</button>
+            ${state.layoutDecks === 4 ? `
+              <button onclick="loadTrackToDeck('C', ${t.id})" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-tk-cyan text-[10px] font-bold">C</button>
+              <button onclick="loadTrackToDeck('D', ${t.id})" class="px-1.5 py-0.5 rounded bg-tk-surface border border-tk-border text-tk-orange text-[10px] font-bold">D</button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function importAudioFileAndLoad(file, targetDeckId = null) {
+      ensureAudioContext();
+      showToast(`Decoding "${file.name}"...`);
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+        const peaks = extractWaveformPeaks(audioBuf, 1400);
+        const cleanTitle = file.name.replace(/\.[^/.]+$/, '');
+        const newTrack = {
+          id: state.nextTrackId++,
+          title: cleanTitle,
+          artist: 'Local Audio Import',
+          bpm: 128,
+          key: '8A',
+          duration: audioBuf.duration,
+          buffer: audioBuf,
+          peaks
+        };
+        state.tracks.unshift(newTrack);
+        renderTrackBrowser();
+        if (targetDeckId) {
+          await loadTrackToDeck(targetDeckId, newTrack.id);
+        } else {
+          showToast(`Added "${cleanTitle}" to Crate`, 'success');
+        }
+      } catch (err) {
+        showToast('Could not decode audio file format.', 'error');
+      }
+    }
+
+    function handleFileUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach((f, idx) => importAudioFileAndLoad(f, idx === 0 ? 'A' : null));
+    }
+
+    // =========================================================================
+    // 14. LAYOUT CONTROLS, MIX RECORDER & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function setDeckLayout(count) {
+      state.layoutDecks = count;
+      document.getElementById('btn-layout-2').className = count === 2
+        ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-tk-surface text-white transition'
+        : 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('btn-layout-4').className = count === 4
+        ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-tk-surface text-white transition'
+        : 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-white transition';
+
+      const deckC = document.getElementById('deck-card-C');
+      const deckD = document.getElementById('deck-card-D');
+      const stripCD = document.getElementById('mixer-cd-strip');
+
+      if (count === 4) {
+        deckC?.classList.remove('hidden');
+        deckD?.classList.remove('hidden');
+        stripCD?.classList.remove('hidden');
+        stripCD?.classList.add('grid');
+      } else {
+        deckC?.classList.add('hidden');
+        deckD?.classList.add('hidden');
+        stripCD?.classList.add('hidden');
+        stripCD?.classList.remove('grid');
+      }
+      renderTrackBrowser();
+    }
+
+    function cycleMasterDeck() {
+      const order = state.layoutDecks === 4 ? ['A', 'B', 'C', 'D'] : ['A', 'B'];
+      const next = order[(order.indexOf(state.masterDeck) + 1) % order.length];
+      state.masterDeck = next;
+      const btn = document.getElementById('master-clock-btn');
+      btn.textContent = `DECK ${next}`;
+      btn.className = `px-2 py-0.5 rounded bg-tk-surface border border-tk-border font-mono font-bold text-[11px] ${decks[next].color === 'cyan' ? 'text-tk-cyan' : 'text-tk-orange'} transition`;
+    }
+
+    function nudgeMasterBpm(delta) {
+      state.masterBpm = Math.max(60, Math.min(200, state.masterBpm + delta));
+      document.getElementById('master-bpm-display').textContent = state.masterBpm.toFixed(2);
+      const mDeck = decks[state.masterDeck];
+      if (mDeck && mDeck.track) {
+        setDeckPlaybackRate(state.masterDeck, state.masterBpm / mDeck.baseBpm);
+      }
+    }
+
+    function toggleSnap() {
+      state.snap = !state.snap;
+      document.getElementById('btn-snap').classList.toggle('led-cyan-active', state.snap);
+    }
+
+    function toggleQuant() {
+      state.quantize = !state.quantize;
+      document.getElementById('btn-quant').classList.toggle('led-cyan-active', state.quantize);
+    }
+
+    function toggleBrowserCollapse() {
+      const wrap = document.getElementById('browser-table-wrapper');
+      const icon = document.getElementById('browser-toggle-icon');
+      const hidden = wrap.classList.toggle('hidden');
+      icon.textContent = hidden ? '▲' : '▼';
+    }
+
+    function toggleHelpModal(show) {
+      const modal = document.getElementById('help-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    // Live Mix Recording via MediaRecorder
+    function toggleMixRecording() {
+      ensureAudioContext();
+      const btn = document.getElementById('btn-record-mix');
+      const label = document.getElementById('rec-label');
+      const timer = document.getElementById('rec-timer');
+
+      if (!isRecording) {
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(recordDest.stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Traktor-Pro-Mix-${Date.now()}.webm`;
+          a.click();
+          showToast('Mix recording saved & downloaded!', 'success');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        recordStartTime = Date.now();
+        btn.classList.add('led-red-active');
+        label.textContent = 'STOP REC';
+        timer.classList.remove('hidden');
+        showToast('Recording live master mix...', 'info');
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        btn.classList.remove('led-red-active');
+        label.textContent = 'REC MIX';
+        timer.classList.add('hidden');
+      }
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'q') togglePlayDeck('A');
+      else if (k === 'w') triggerCueDeck('A');
+      else if (k === 'e') toggleSyncDeck('A');
+      else if (k === 'a') nudgeDeck('A', -0.04);
+      else if (k === 's') nudgeDeck('A', 0.04);
+      else if (['1', '2', '3', '4'].includes(k)) handleHotcueClick('A', parseInt(k) - 1, e);
+      else if (k === 'u') togglePlayDeck('B');
+      else if (k === 'i') triggerCueDeck('B');
+      else if (k === 'o') toggleSyncDeck('B');
+      else if (k === 'j') nudgeDeck('B', -0.04);
+      else if (k === 'k') nudgeDeck('B', 0.04);
+      else if (['7', '8', '9', '0'].includes(k)) {
+        const map = { '7': 0, '8': 1, '9': 2, '0': 3 };
+        handleHotcueClick('B', map[k], e);
+      }
+    });
+
+    // =========================================================================
+    // 15. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = async () => {
+      // Populate Crate
+      state.tracks = [...DEMO_TRACKS];
+      state.nextTrackId = 5;
+      renderTrackBrowser();
+
+      // Render Decks A, B, C, D
+      const leftCol = document.getElementById('left-decks-col');
+      const rightCol = document.getElementById('right-decks-col');
+      leftCol.appendChild(renderDeckHTML('A'));
+      const deckC = renderDeckHTML('C');
+      deckC.classList.add('hidden');
+      leftCol.appendChild(deckC);
+
+      rightCol.appendChild(renderDeckHTML('B'));
+      const deckD = renderDeckHTML('D');
+      deckD.classList.add('hidden');
+      rightCol.appendChild(deckD);
+
+      // Render Pro Mixer Channels & Master Knobs
+      renderMixerChannel('A');
+      renderMixerChannel('B');
+      renderMiniMixerCD('C');
+      renderMiniMixerCD('D');
+
+      document.getElementById('knob-master-vol').appendChild(createRotaryKnob({
+        size: 32, min: 0, max: 1.2, value: state.masterVol, defaultValue: 0.85, color: '#FFFFFF', label: 'MAIN',
+        onChange: (v) => {
+          state.masterVol = v;
+          if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.015);
+        }
+      }));
+
+      document.getElementById('knob-cue-mix').appendChild(createRotaryKnob({
+        size: 32, min: 0, max: 1, value: state.cueMix, defaultValue: 0.5, color: '#00A8E8', label: 'CUE MIX',
+        onChange: (v) => { state.cueMix = v; }
+      }));
+
+      // Render FX Units 1 & 2 Knobs
+      renderFxUnitKnobs(1);
+      renderFxUnitKnobs(2);
+
+      // Bind Waveform Scrubbing
+      bindWaveformInteractions('A');
+      bindWaveformInteractions('B');
+
+      // Pre-load Track 1 into Deck A and Track 2 into Deck B
+      await loadTrackToDeck('A', 1);
+      await loadTrackToDeck('B', 2);
+
+      // Start 60fps Visual Loop
+      animationLoop();
+    };
+  </script>
+</body>
+</html>
